@@ -128,7 +128,7 @@ export const transformContent = createServerFn({ method: 'POST' })
     const { generateText, refundCredit, reserveCredit } = await import('@/lib/gemini.server');
 
     // 2. Réserver un crédit, générer, valider ; en cas d'échec, le crédit est rendu.
-    const remaining = await reserveCredit(userId);
+    const remaining = await reserveCredit(userId, 'transform');
     let content: Record<string, unknown>;
     try {
       const raw = await generateText({
@@ -140,7 +140,7 @@ export const transformContent = createServerFn({ method: 'POST' })
       const json = parseJson(raw);
       content = data.kind === 'summary' ? summaryOut.parse(json) : data.kind === 'quiz' ? quizOut.parse(json) : cardsOut.parse(json);
     } catch (error) {
-      await refundCredit(userId);
+      await refundCredit(userId, 'transform');
       console.error('[transformContent] échec', error instanceof Error ? error.message : 'erreur inconnue');
       throw new Error('La génération a échoué pour le moment. Ton crédit n’a pas été utilisé. Réessaie.');
     }

@@ -1,6 +1,6 @@
 // Outils côté serveur uniquement (le suffixe .server.ts empêche l'envoi au navigateur).
 import { supabaseAdmin } from '@/integrations/supabase/client.server';
-import { DAILY_FREE_CREDITS } from '@/lib/credits';
+import { DAILY_FREE_CREDITS, type CreditPool } from '@/lib/credits';
 
 const DEFAULT_MODEL = 'gemini-3.1-flash-lite';
 
@@ -10,18 +10,21 @@ type RpcClient = {
 const admin = supabaseAdmin as unknown as RpcClient;
 
 /** Réserve 1 crédit pour la journée. Retourne les crédits restants, ou lève une erreur lisible. */
-export async function reserveCredit(userId: string): Promise<number> {
-  const { data, error } = await admin.rpc('consume_ai_credit', { p_user_id: userId, p_limit: DAILY_FREE_CREDITS });
+export async function reserveCredit(userId: string, pool: CreditPool = 'ai'): Promise<number> {
+  const { data, error } = await admin.rpc('consume_ai_credit', { p_user_id: userId, p_limit: DAILY_FREE_CREDITS, p_pool: pool });
   if (error || typeof data !== 'number') {
     console.error('[gemini] crédits indisponibles', error?.message ?? 'réponse inattendue');
     throw new Error('L’assistant est indisponible pour le moment. Réessaie plus tard.');
   }
-  if (data < 0) throw new Error(`Tu as utilisé tes ${DAILY_FREE_CREDITS} crédits du jour. Ils reviennent demain.`);
+  if (data < 0) {
+    const usage = pool === 'transform' ? 'pour Transformer' : 'pour l’assistant et le scanner';
+    throw new Error(`Tu as utilisé tes ${DAILY_FREE_CREDITS} crédits du jour ${usage}. Ils reviennent demain.`);
+  }
   return data;
 }
 
-export async function refundCredit(userId: string): Promise<void> {
-  const { error } = await admin.rpc('refund_ai_credit', { p_user_id: userId });
+export async function refundCredit(userId: string, pool: CreditPool = 'ai'): Promise<void> {
+  const { error } = await admin.rpc('refund_ai_credit', { p_user_id: userId, p_pool: pool });
   if (error) console.error('[gemini] remboursement du crédit impossible', error.message);
 }
 

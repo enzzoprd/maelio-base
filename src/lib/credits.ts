@@ -5,3 +5,6 @@ export const DAILY_FREE_CREDITS = 5;
 export function parisToday(now: Date = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 }
+
+/** Réserves de crédits : « ai » = assistant + scanner, « transform » = Transformer (5 par jour chacune). */
+export type CreditPool = 'ai' | 'transform';
