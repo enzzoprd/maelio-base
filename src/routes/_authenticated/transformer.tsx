@@ -10,6 +10,7 @@ import { PageSkeleton } from '@/components/maelio/visuals';
 import { pageHead } from '@/lib/maelio';
 import { formatDate, notesQuery } from '@/lib/workspace';
 import { memosQuery } from '@/lib/memos';
+import { conversationsQuery } from '@/lib/ia-history';
 import { DAILY_FREE_CREDITS } from '@/lib/credits';
 import { creditsQuery } from '@/lib/credits-query';
 import { prepareAttachment, type Attachment } from '@/lib/attachment';
@@ -40,11 +41,13 @@ function TransformerPage() {
   const { data: notes = [] } = useQuery(notesQuery(user.id));
   const { data: memos = [] } = useQuery(memosQuery(user.id));
   const { data: creations = [] } = useQuery(creationsQuery(user.id));
+  const { data: conversations = [] } = useQuery(conversationsQuery(user.id));
   const fileInput = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const [kind, setKind] = useState<CreationKind>('summary');
   const [count, setCount] = useState(10);
-  const [mode, setMode] = useState<'doc' | 'file'>('doc');
+  const [mode, setMode] = useState<'doc' | 'conversation' | 'file'>('doc');
+  const [conversationId, setConversationId] = useState('');
   const [source, setSource] = useState('');
   const [attachment, setAttachment] = useState<Attachment | null>(null);
   const [preparing, setPreparing] = useState(false);
@@ -57,7 +60,7 @@ function TransformerPage() {
   useEffect(() => { if (current) resultRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, [current?.id]);
 
   const noCredits = credits !== undefined && credits <= 0;
-  const hasSource = mode === 'doc' ? Boolean(parseSource(source)) : attachment !== null;
+  const hasSource = mode === 'doc' ? Boolean(parseSource(source)) : mode === 'conversation' ? Boolean(conversationId) : attachment !== null;
   const hasDocs = notes.length > 0 || memos.length > 0;
 
   async function pickFile(file: File | undefined) {
@@ -75,7 +78,12 @@ function TransformerPage() {
     setError(null);
     try {
       const result = await transformContent({
-        data: { kind, count, source: mode === 'doc' ? parseSource(source) : null, attachment: mode === 'file' ? attachment : null },
+        data: {
+          kind,
+          count,
+          source: mode === 'doc' ? parseSource(source) : mode === 'conversation' ? { kind: 'conversation' as const, id: conversationId } : null,
+          attachment: mode === 'file' ? attachment : null,
+        },
       });
       queryClient.setQueryData(['ai-credits', user.id, 'transform'], result.remaining);
       setCurrent({ id: result.id ?? `local-${result.createdAt}`, kind: result.kind, title: result.title, content: result.content, created_at: result.createdAt });
@@ -148,6 +156,7 @@ function TransformerPage() {
           <legend className="text-sm font-medium">À partir de</legend>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Type de source">
             <Button type="button" variant={mode === 'doc' ? 'secondary' : 'outline'} aria-pressed={mode === 'doc'} onClick={() => setMode('doc')}>Une note ou un mémo</Button>
+            <Button type="button" variant={mode === 'conversation' ? 'secondary' : 'outline'} aria-pressed={mode === 'conversation'} onClick={() => setMode('conversation')}>Une conversation avec l’IA</Button>
             <Button type="button" variant={mode === 'file' ? 'secondary' : 'outline'} aria-pressed={mode === 'file'} onClick={() => setMode('file')}>Un fichier (image ou PDF)</Button>
           </div>
 
@@ -167,6 +176,19 @@ function TransformerPage() {
               </div>
             ) : (
               <p className="text-sm text-muted-foreground">Tu n’as pas encore de note ni de mémo. Crées-en un, ou choisis « Un fichier ».</p>
+            )
+          ) : mode === 'conversation' ? (
+            conversations.length > 0 ? (
+              <div className="space-y-1.5">
+                <Label htmlFor="tr-conversation" className="sr-only">Conversation avec l’IA</Label>
+                <select id="tr-conversation" value={conversationId} onChange={e => setConversationId(e.target.value)} className="h-11 w-full max-w-md rounded-md border bg-background px-3 text-sm">
+                  <option value="">Choisis une conversation…</option>
+                  {conversations.map(c => <option key={c.id} value={c.id}>{c.title || 'Sans titre'}</option>)}
+                </select>
+                <p className="text-xs text-muted-foreground">L’IA s’appuiera sur ce que l’assistant a expliqué dans cette conversation.</p>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">Tu n’as pas encore de conversation avec l’IA. Pose une question sur la page IA, elle apparaîtra ici.</p>
             )
           ) : (
             <div className="space-y-2">
