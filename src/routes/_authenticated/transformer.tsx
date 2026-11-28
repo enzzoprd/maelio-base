@@ -36,7 +36,7 @@ function parseSource(value: string): { kind: 'note' | 'memo'; id: string } | nul
 function TransformerPage() {
   const { user } = Route.useRouteContext();
   const queryClient = useQueryClient();
-  const { data: credits } = useQuery(creditsQuery(user.id));
+  const { data: credits } = useQuery(creditsQuery(user.id, 'transform'));
   const { data: notes = [] } = useQuery(notesQuery(user.id));
   const { data: memos = [] } = useQuery(memosQuery(user.id));
   const { data: creations = [] } = useQuery(creationsQuery(user.id));
@@ -77,7 +77,7 @@ function TransformerPage() {
       const result = await transformContent({
         data: { kind, count, source: mode === 'doc' ? parseSource(source) : null, attachment: mode === 'file' ? attachment : null },
       });
-      queryClient.setQueryData(['ai-credits', user.id], result.remaining);
+      queryClient.setQueryData(['ai-credits', user.id, 'transform'], result.remaining);
       setCurrent({ id: result.id ?? `local-${result.createdAt}`, kind: result.kind, title: result.title, content: result.content, created_at: result.createdAt });
       if (result.id) void queryClient.invalidateQueries({ queryKey: ['ai-creations', user.id] });
       else toast.error('Le résultat n’a pas pu être enregistré dans ta liste : garde cette page ouverte.');
@@ -115,7 +115,7 @@ function TransformerPage() {
           <p className="intro-sub">Transforme un cours en résumé, quiz ou cartes de révision.</p>
         </div>
         <p className="text-sm text-muted-foreground" role="status">
-          {credits === undefined ? 'Crédits du jour…' : `Crédits du jour : ${credits} / ${DAILY_FREE_CREDITS}`}
+          {credits === undefined ? 'Crédits Transformer du jour…' : `Crédits Transformer du jour : ${credits} / ${DAILY_FREE_CREDITS}`}
         </p>
       </div>
 

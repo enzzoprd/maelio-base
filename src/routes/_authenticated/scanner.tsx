@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Camera, ScanText } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -11,7 +11,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { PageSkeleton } from '@/components/maelio/visuals';
 import { pageHead } from '@/lib/maelio';
 import { subjectsQuery } from '@/lib/workspace';
-import { DAILY_FREE_CREDITS, parisToday } from '@/lib/credits';
+import { DAILY_FREE_CREDITS } from '@/lib/credits';
+import { creditsQuery } from '@/lib/credits-query';
 import { scanDocument } from '@/lib/scanner.functions';
 
 export const Route = createFileRoute('/_authenticated/scanner')({
@@ -19,29 +20,6 @@ export const Route = createFileRoute('/_authenticated/scanner')({
   component: ScannerPage,
   pendingComponent: PageSkeleton,
 });
-
-type UsageClient = {
-  from(table: string): {
-    select(columns: string): {
-      eq(column: string, value: string): {
-        eq(column: string, value: string): {
-          maybeSingle(): Promise<{ data: { used: number } | null; error: { message: string } | null }>;
-        };
-      };
-    };
-  };
-};
-
-const creditsQuery = (userId: string) =>
-  queryOptions({
-    queryKey: ['ai-credits', userId],
-    queryFn: async (): Promise<number> => {
-      const client = supabase as unknown as UsageClient;
-      const { data, error } = await client.from('ai_credit_usage').select('used').eq('user_id', userId).eq('day', parisToday()).maybeSingle();
-      if (error) throw new Error(error.message);
-      return Math.max(DAILY_FREE_CREDITS - (data?.used ?? 0), 0);
-    },
-  });
 
 /** Réduit la photo (1600 px max) puis l'encode en JPEG : envoi plus rapide et moins de données transmises. */
 async function toJpegBase64(file: File, maxSide = 1600): Promise<string> {
@@ -101,7 +79,7 @@ function ScannerPage() {
       const result = await scanDocument({ data: { imageBase64, mimeType: 'image/jpeg' } });
       setText(result.text);
       setScanned(true);
-      queryClient.setQueryData(['ai-credits', user.id], result.remaining);
+      queryClient.setQueryData(['ai-credits', user.id, 'ai'], result.remaining);
       if (!result.text.trim()) toast.info('Aucun texte lisible détecté sur cette image.');
     } catch (e) {
       setError(e instanceof Error && e.message ? e.message : 'Le scan a échoué. Réessaie.');
@@ -141,7 +119,7 @@ function ScannerPage() {
           <p className="intro-sub">Photographie un document et récupère son texte.</p>
         </div>
         <p className="text-sm text-muted-foreground" role="status">
-          {credits === undefined ? 'Crédits du jour…' : `Crédits du jour : ${credits} / ${DAILY_FREE_CREDITS}`}
+          {credits === undefined ? 'Crédits IA du jour…' : `Crédits IA du jour : ${credits} / ${DAILY_FREE_CREDITS} (partagés avec l’assistant)`}
         </p>
       </div>
 

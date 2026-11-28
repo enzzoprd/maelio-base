@@ -99,7 +99,7 @@ function IaPage() {
     setBusy(true);
     try {
       const result = await askAssistant({ data: { conversationId: activeId, message: question, source: parseSource(source), attachment: sentAttachment } });
-      queryClient.setQueryData(['ai-credits', user.id], result.remaining);
+      queryClient.setQueryData(['ai-credits', user.id, 'ai'], result.remaining);
       if (result.saved && result.conversationId) {
         const id = result.conversationId;
         const now = new Date().toISOString();
@@ -155,7 +155,7 @@ function IaPage() {
           <p className="intro-sub">Pose tes questions de cours à l’assistant de révision.</p>
         </div>
         <p className="text-sm text-muted-foreground" role="status">
-          {credits === undefined ? 'Crédits du jour…' : `Crédits du jour : ${credits} / ${DAILY_FREE_CREDITS}`}
+          {credits === undefined ? 'Crédits IA du jour…' : `Crédits IA du jour : ${credits} / ${DAILY_FREE_CREDITS}`}
         </p>
       </div>
 
