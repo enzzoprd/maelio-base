@@ -13,7 +13,7 @@ const inputSchema = z
   .object({
     kind: z.enum(['summary', 'quiz', 'flashcards']),
     count: z.number().int().min(3).max(20),
-    source: z.object({ kind: z.enum(['note', 'memo']), id: z.string().uuid() }).nullable(),
+    source: z.object({ kind: z.enum(['note', 'memo', 'conversation']), id: z.string().uuid() }).nullable(),
     attachment: attachmentSchema.nullable(),
   })
   .refine(d => (d.source !== null) !== (d.attachment !== null), { message: 'Choisis une note, un mémo ou un fichier.' });
@@ -101,7 +101,27 @@ export const transformContent = createServerFn({ method: 'POST' })
     // 1. Contenu à transformer : note ou mémo (RLS : seulement les données de cet utilisateur) ou fichier joint.
     let sourceTitle = data.attachment?.name ?? '';
     const parts: Part[] = [];
-    if (data.source) {
+    if (data.source?.kind === 'conversation') {
+      const userDb = context.supabase as unknown as SupabaseClient;
+      const { data: conversation } = await userDb.from('ai_conversations').select('title').eq('id', data.source.id).maybeSingle();
+      if (!conversation) throw new Error('Cette conversation est introuvable. Choisis-en une autre.');
+      sourceTitle = text((conversation as Record<string, unknown>)['title']);
+      const { data: rows, error } = await userDb
+        .from('ai_messages')
+        .select('role, content')
+        .eq('conversation_id', data.source.id)
+        .order('created_at', { ascending: true })
+        .limit(60);
+      if (error) throw new Error('Impossible de relire la conversation. Réessaie.');
+      const transcript = ((rows ?? []) as { role: string; content: string }[])
+        .map(m => `${m.role === 'assistant' ? 'Assistant' : 'Élève'} : ${m.content}`)
+        .join('\n\n');
+      const body = transcript.slice(-15000);
+      if (body.trim().length < 40) throw new Error('Cette conversation est trop courte pour être transformée.');
+      parts.push({
+        text: `${instruction(data.kind, data.count)}\nLe contenu ci-dessous est une conversation entre un élève et un assistant : base-toi sur les connaissances expliquées par l'assistant, pas sur les échanges eux-mêmes.\n\n--- CONTENU ---\n${body}\n--- FIN DU CONTENU ---`,
+      });
+    } else if (data.source) {
       const userDb = context.supabase as unknown as SupabaseClient;
       const columns = data.source.kind === 'note' ? 'title, content' : 'title, chapter, summary, key_points';
       const { data: row, error } = await userDb.from(data.source.kind === 'note' ? 'notes' : 'memos').select(columns).eq('id', data.source.id).maybeSingle();
