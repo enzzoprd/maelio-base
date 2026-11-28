@@ -28,7 +28,13 @@ export async function refundCredit(userId: string): Promise<void> {
 export type GeminiPart = { text: string } | { inline_data: { mime_type: string; data: string } };
 export type GeminiContent = { role: 'user' | 'model'; parts: GeminiPart[] };
 
-export async function generateText(options: { system: string; contents: GeminiContent[]; maxOutputTokens?: number }): Promise<string> {
+export async function generateText(options: {
+  system: string;
+  contents: GeminiContent[];
+  maxOutputTokens?: number;
+  /** Si présent, Gemini répond en JSON conforme à ce schéma. */
+  responseSchema?: Record<string, unknown>;
+}): Promise<string> {
   const apiKey = process.env['GEMINI_API_KEY'];
   if (!apiKey) throw new Error('GEMINI_API_KEY manquante');
   const model = process.env['GEMINI_MODEL'] || DEFAULT_MODEL;
@@ -38,7 +44,11 @@ export async function generateText(options: { system: string; contents: GeminiCo
     body: JSON.stringify({
       system_instruction: { parts: [{ text: options.system }] },
       contents: options.contents,
-      generationConfig: { temperature: 0.4, maxOutputTokens: options.maxOutputTokens ?? 1500 },
+      generationConfig: {
+        temperature: options.responseSchema ? 0.3 : 0.4,
+        maxOutputTokens: options.maxOutputTokens ?? 1500,
+        ...(options.responseSchema ? { responseMimeType: 'application/json', responseSchema: options.responseSchema } : {}),
+      },
     }),
     signal: AbortSignal.timeout(25_000),
   });
