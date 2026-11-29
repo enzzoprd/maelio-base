@@ -8,7 +8,7 @@ import { profileQuery } from '@/lib/profile';
 import { dueLabel, formatDate, homeworkQuery, notesQuery, subjectsQuery, upcomingHomework } from '@/lib/workspace';
 
 export const Route = createFileRoute('/_authenticated/accueil')({ head: () => pageHead('Accueil', 'Votre espace étudiant Maelio : matières, notes, fichiers et devoirs réunis au même endroit.'), component: HomePage, pendingComponent: PageSkeleton });
-const shortcuts = [ { path: '/ia', label: 'Assistant IA', Icon: Sparkles, tone: 'ai' }, { path: '/scanner', label: 'Scanner', Icon: ScanLine, tone: 'scan' }, { path: '/transformer', label: 'Transformer', Icon: Repeat2, tone: 'transform' }, { path: '/outils', label: 'Formules & Outils', Icon: Calculator, tone: 'tools' } ] as const;
+const shortcuts = [ { path: '/ia', label: 'Assistant IA', Icon: Sparkles, tone: 'ai' }, { path: '/scanner', label: 'Scanner', Icon: ScanLine, tone: 'scan' }, { path: '/transformer', label: 'Révisions', Icon: Repeat2, tone: 'transform' }, { path: '/outils', label: 'Formules & Outils', Icon: Calculator, tone: 'tools' } ] as const;
 
 function HomePage() {
   const { user } = Route.useRouteContext();
