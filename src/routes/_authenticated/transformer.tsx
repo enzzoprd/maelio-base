@@ -18,7 +18,7 @@ import { transformContent } from '@/lib/transform.functions';
 import { KIND_LABEL, asCards, asQuiz, asSummary, creationsQuery, deleteCreation, type Creation, type CreationKind, type Flashcard, type QuizQuestion } from '@/lib/creations';
 
 export const Route = createFileRoute('/_authenticated/transformer')({
-  head: () => pageHead('Transformer', 'Transforme un cours en résumé, quiz ou cartes de révision.'),
+  head: () => pageHead('Révisions', 'Transforme un cours en résumé, quiz ou cartes de révision.'),
   component: TransformerPage,
   pendingComponent: PageSkeleton,
 });
@@ -119,11 +119,11 @@ function TransformerPage() {
       <div className="page-intro">
         <div>
           <div className="eyebrow">MON ESPACE MAELIO</div>
-          <h1>Transformer</h1>
+          <h1>Révisions</h1>
           <p className="intro-sub">Transforme un cours en résumé, quiz ou cartes de révision.</p>
         </div>
         <p className="text-sm text-muted-foreground" role="status">
-          {credits === undefined ? 'Crédits Transformer du jour…' : `Crédits Transformer du jour : ${credits} / ${DAILY_FREE_CREDITS}`}
+          {credits === undefined ? 'Crédits Révisions du jour…' : `Crédits Révisions du jour : ${credits} / ${DAILY_FREE_CREDITS}`}
         </p>
       </div>
 
