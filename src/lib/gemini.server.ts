@@ -17,7 +17,7 @@ export async function reserveCredit(userId: string, pool: CreditPool = 'ai'): Pr
     throw new Error('L’assistant est indisponible pour le moment. Réessaie plus tard.');
   }
   if (data < 0) {
-    const usage = pool === 'transform' ? 'pour Transformer' : 'pour l’assistant et le scanner';
+    const usage = pool === 'transform' ? 'pour les Révisions' : 'pour l’assistant et le scanner';
     throw new Error(`Tu as utilisé tes ${DAILY_FREE_CREDITS} crédits du jour ${usage}. Ils reviennent demain.`);
   }
   return data;

@@ -10,7 +10,7 @@ export const sections = [
   { path: '/ia', label: 'IA', icon: 'sparkles' },
   { path: '/notes', label: 'Notes', icon: 'notes' },
   { path: '/scanner', label: 'Scanner', icon: 'scan' },
-  { path: '/transformer', label: 'Transformer', icon: 'transform' },
+  { path: '/transformer', label: 'Révisions', icon: 'transform' },
   { path: '/outils', label: 'Formules & Outils', icon: 'tools' },
   { path: '/devoirs', label: 'Mes devoirs', icon: 'homework' },
   { path: '/parametres', label: 'Paramètres', icon: 'settings' },
