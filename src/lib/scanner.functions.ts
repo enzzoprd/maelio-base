@@ -34,6 +34,7 @@ export const scanDocument = createServerFn({ method: 'POST' })
       console.error('[scanDocument] crédits indisponibles', creditError?.message ?? 'réponse inattendue');
       throw new Error('Le scanner est indisponible pour le moment. Réessaie plus tard.');
     }
+    if (left === -2) throw new Error('Maelio est très sollicité aujourd’hui : la limite quotidienne de l’IA est atteinte. Ton crédit n’a pas été utilisé, réessaie demain.');
     if (left < 0) throw new Error(`Tu as utilisé tes ${DAILY_FREE_CREDITS} crédits du jour. Ils reviennent demain.`);
 
     // 2. Lire l'image avec Gemini ; si cela échoue, le crédit est rendu.

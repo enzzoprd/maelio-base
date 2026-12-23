@@ -16,6 +16,7 @@ export async function reserveCredit(userId: string, pool: CreditPool = 'ai'): Pr
     console.error('[gemini] crédits indisponibles', error?.message ?? 'réponse inattendue');
     throw new Error('L’assistant est indisponible pour le moment. Réessaie plus tard.');
   }
+  if (data === -2) throw new Error('Maelio est très sollicité aujourd’hui : la limite quotidienne de l’IA est atteinte. Ton crédit n’a pas été utilisé, réessaie demain.');
   if (data < 0) {
     const usage = pool === 'transform' ? 'pour les Révisions' : 'pour l’assistant et le scanner';
     throw new Error(`Tu as utilisé tes ${DAILY_FREE_CREDITS} crédits du jour ${usage}. Ils reviennent demain.`);
