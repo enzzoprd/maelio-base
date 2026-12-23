@@ -1,6 +1,16 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { supabase } from '@/integrations/supabase/client';
 import { AppShell } from '@/components/maelio/app-shell';
+import { ToolsPanel } from '@/components/maelio/tools-panel';
+
+function AuthenticatedLayout() {
+  return (
+    <>
+      <AppShell />
+      <ToolsPanel />
+    </>
+  );
+}
 
 export const Route = createFileRoute('/_authenticated')({
   ssr: false,
@@ -9,5 +19,5 @@ export const Route = createFileRoute('/_authenticated')({
     if (!data.user) throw redirect({ to: '/connexion', search: { redirect: location.href } });
     return { user: data.user };
   },
-  component: AppShell,
+  component: AuthenticatedLayout,
 });
