@@ -70,7 +70,7 @@ function Confidentialite() {
 
       <LegalSection title="9. Cookies et stockage local">
         <p>Maelio utilise uniquement le stockage strictement nécessaire à son fonctionnement (maintien de ta session de connexion, préférences d’affichage, installation de l’application). Il n’y a ni publicité ni outil de mesure d’audience à ce jour : aucun bandeau de consentement n’est donc nécessaire. Si cela change, ton accord te sera demandé avant tout dépôt de traceur non essentiel.</p>
-        <p>Les polices d’écriture sont chargées depuis le service Google Fonts : ta navigation peut donc transmettre ton adresse IP à Google.</p>
+        <p>Les polices d’écriture sont hébergées par Maelio : aucune donnée n’est transmise à un tiers pour les afficher.</p>
       </LegalSection>
 
       <LegalSection title="10. Sécurité">
