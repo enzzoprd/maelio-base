@@ -8,11 +8,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { PageSkeleton } from '@/components/maelio/visuals';
+import { LegalLinks } from '@/components/maelio/legal-layout';
 import { pageHead } from '@/lib/maelio';
 import { frenchAuthError, profileQuery } from '@/lib/profile';
 import { useAvatarUrl } from '@/lib/workspace';
-import { Camera, Trash2, UserRound } from 'lucide-react';
+import { Camera, Download, Trash2, UserRound } from 'lucide-react';
 import { deleteMyAccount } from '@/lib/account.functions';
+import { exportMyData } from '@/lib/account-export.functions';
 
 export const Route = createFileRoute('/_authenticated/parametres')({ head: () => pageHead('Paramètres', 'Ton compte et tes préférences.'), component: SettingsPage, pendingComponent: PageSkeleton });
 
@@ -79,6 +81,28 @@ function SettingsPage() {
     else { toast.success('Mot de passe modifié.'); setCurrentPwd(''); setNewPwd(''); }
   }
 
+  async function downloadData() {
+    setBusy('export');
+    try {
+      const result = await exportMyData();
+      const payload = { compte: { id: user.id, email: user.email }, ...result };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `maelio-mes-donnees-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      toast.success('Tes données ont été téléchargées.');
+    } catch {
+      toast.error('Impossible de télécharger tes données. Réessaie plus tard.');
+    } finally {
+      setBusy(null);
+    }
+  }
+
   async function removeAccount() {
     setBusy('delete');
     try {
@@ -130,11 +154,19 @@ function SettingsPage() {
           </section>
         )}
 
+        <section className="rounded-lg border bg-card p-6">
+          <h2 className="text-lg font-semibold">Mes données</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Télécharge une copie de tes données (profil, matières, notes, mémos, devoirs, conversations et résultats d’IA) dans un fichier lisible. Les fichiers que tu as importés restent téléchargeables depuis chaque matière.</p>
+          <Button variant="outline" className="mt-4" disabled={busy === 'export'} onClick={() => void downloadData()}><Download/>{busy === 'export' ? 'Préparation…' : 'Télécharger mes données'}</Button>
+        </section>
+
         <section className="rounded-lg border border-destructive/40 bg-card p-6">
           <h2 className="text-lg font-semibold">Supprimer mon compte</h2>
           <p className="mt-1 text-sm text-muted-foreground">Ton compte et toutes tes données seront supprimés définitivement. Cette action est irréversible.</p>
           <Button variant="destructive" className="mt-4" onClick={() => { setConfirmText(''); setConfirmOpen(true); }}>Supprimer mon compte</Button>
         </section>
+
+        <LegalLinks className="pb-4" />
       </div>
 
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
