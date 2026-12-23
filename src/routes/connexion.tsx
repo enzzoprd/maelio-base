@@ -2,11 +2,11 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { MailCheck } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Brand } from '@/components/maelio/visuals';
+import { LegalLinks } from '@/components/maelio/legal-layout';
 import { pageHead } from '@/lib/maelio';
 import { frenchAuthError, safeRedirect } from '@/lib/profile';
 
@@ -32,6 +32,7 @@ function AuthPage() {
   const [firstName, setFirstName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [accepted, setAccepted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<null | 'confirm' | 'reset'>(null);
   const [busy, setBusy] = useState(false);
@@ -51,6 +52,7 @@ function AuthPage() {
       if (mode === 'inscription') {
         if (!firstName.trim()) { setError('Indique ton prénom.'); return; }
         if (password.length < 8) { setError('Le mot de passe doit contenir au moins 8 caractères.'); return; }
+        if (!accepted) { setError('Pour créer ton compte, accepte les conditions d’utilisation et la politique de confidentialité.'); return; }
         const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin + '/accueil', data: { first_name: firstName.trim() } } });
         if (error) setError(frenchAuthError(error.message)); else setSent('confirm');
       } else if (mode === 'oubli') {
@@ -64,12 +66,12 @@ function AuthPage() {
   }
 
   async function google() {
-     setError(null);
-     const { error } = await supabase.auth.signInWithOAuth({
-       provider: 'google',
-       options: { redirectTo: window.location.origin + '/accueil' },
-     });
-     if (error) setError('La connexion avec Google a échoué. Réessaie.');
+    setError(null);
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: window.location.origin + '/accueil' },
+    });
+    if (error) setError('La connexion avec Google a échoué. Réessaie.');
   }
 
   const titles: Record<Mode, string> = { connexion: 'Content de te revoir', inscription: 'Crée ton compte', oubli: 'Mot de passe oublié' };
@@ -114,6 +116,14 @@ function AuthPage() {
                     {mode === 'inscription' && <p id="pwd-hint" className="text-xs text-muted-foreground">Au moins 8 caractères.</p>}
                   </div>
                 )}
+                {mode === 'inscription' && (
+                  <div className="flex items-start gap-2">
+                    <input id="accept-terms" type="checkbox" checked={accepted} onChange={e => setAccepted(e.target.checked)} className="mt-1 h-4 w-4 shrink-0" />
+                    <Label htmlFor="accept-terms" className="text-xs font-normal leading-relaxed text-muted-foreground">
+                      J’ai lu les <Link to="/conditions" target="_blank" rel="noopener noreferrer" className="text-primary underline">conditions d’utilisation</Link> et la <Link to="/confidentialite" target="_blank" rel="noopener noreferrer" className="text-primary underline">politique de confidentialité</Link>, et j’ai au moins 15 ans ou l’accord d’un de mes parents.
+                    </Label>
+                  </div>
+                )}
                 {error && <p role="alert" className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
                 <Button type="submit" className="w-full" disabled={busy}>
                   {busy ? 'Un instant…' : mode === 'inscription' ? 'Créer mon compte' : mode === 'oubli' ? 'Recevoir le lien' : 'Se connecter'}
@@ -125,11 +135,15 @@ function AuthPage() {
                 <>
                   <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />ou<span className="h-px flex-1 bg-border" /></div>
                   <Button type="button" variant="outline" className="w-full" onClick={google}>Continuer avec Google</Button>
+                  <p className="mt-3 text-center text-xs text-muted-foreground">
+                    En continuant avec Google, tu acceptes les <Link to="/conditions" target="_blank" rel="noopener noreferrer" className="underline">conditions d’utilisation</Link> et la <Link to="/confidentialite" target="_blank" rel="noopener noreferrer" className="underline">politique de confidentialité</Link>, et tu confirmes avoir au moins 15 ans ou l’accord d’un parent.
+                  </p>
                 </>
               )}
             </>
           )}
         </div>
+        <LegalLinks className="mt-6 justify-center" />
       </div>
     </main>
   );

@@ -1,0 +1,85 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { LegalPage, LegalSection, listClass } from '@/components/maelio/legal-layout';
+import { LEGAL_UPDATED, PUBLISHER, show } from '@/lib/legal';
+
+export const Route = createFileRoute('/confidentialite')({
+  head: () => ({ meta: [{ title: 'Politique de confidentialité — Maelio' }, { name: 'description', content: 'Comment Maelio traite tes données personnelles et comment exercer tes droits.' }] }),
+  component: Confidentialite,
+});
+
+function Confidentialite() {
+  return (
+    <LegalPage title="Politique de confidentialité" updated={LEGAL_UPDATED}>
+      <p>Cette page explique quelles données Maelio collecte, pourquoi, avec qui elles sont partagées et comment exercer tes droits (règlement européen RGPD et loi Informatique et Libertés).</p>
+
+      <LegalSection title="1. Qui est responsable de tes données ?">
+        <p>Le responsable du traitement est l’éditeur de Maelio : {show(PUBLISHER.name)} ({show(PUBLISHER.status)}), {show(PUBLISHER.address)}. Contact : {show(PUBLISHER.email)}.</p>
+      </LegalSection>
+
+      <LegalSection title="2. Quelles données collectons-nous ?">
+        <ul className={listClass}>
+          <li><strong>Ton compte</strong> : adresse e-mail, prénom, mot de passe (stocké sous forme chiffrée, jamais lisible) ou identifiant Google si tu te connectes avec Google, et photo de profil si tu en ajoutes une.</li>
+          <li><strong>Tes contenus</strong> : matières, notes, mémos, devoirs et fichiers que tu importes.</li>
+          <li><strong>Ton usage de l’IA</strong> : tes questions, les réponses de l’assistant, les résumés, quiz et cartes générés, les images ou PDF que tu envoies, et le nombre de crédits utilisés chaque jour.</li>
+          <li><strong>Données techniques</strong> : journaux de connexion de l’hébergeur (adresse IP, date, appareil), nécessaires au fonctionnement et à la sécurité.</li>
+        </ul>
+        <p>Nous ne demandons aucune donnée sensible. Évite d’écrire ou d’envoyer des informations personnelles sur d’autres personnes dans tes notes ou tes questions.</p>
+      </LegalSection>
+
+      <LegalSection title="3. Pourquoi et sur quelle base légale ?">
+        <ul className={listClass}>
+          <li>Créer ton compte et fournir le service (matières, notes, IA, révisions) : <em>exécution du contrat</em>.</li>
+          <li>Limiter l’usage quotidien de l’IA (crédits), sécuriser le service et prévenir les abus : <em>intérêt légitime</em>.</li>
+          <li>Répondre à tes demandes et respecter nos obligations légales : <em>obligation légale</em> et <em>intérêt légitime</em>.</li>
+        </ul>
+        <p>Maelio ne vend pas tes données, ne les utilise pas à des fins publicitaires et ne prend aucune décision automatisée ayant un effet juridique sur toi.</p>
+      </LegalSection>
+
+      <LegalSection title="4. Intelligence artificielle">
+        <p>Quand tu utilises l’assistant, le scanner ou les révisions, le texte, les images ou les PDF concernés sont envoyés à Google (API Gemini) pour générer le résultat. Maelio ne conserve pas les images et PDF que tu envoies à l’IA : seul le nom du fichier peut apparaître dans l’historique d’une conversation. Les conversations et les résultats générés sont enregistrés dans ton compte pour que tu puisses les retrouver, jusqu’à ce que tu les supprimes.</p>
+        <p>Google traite ces données selon les conditions de l’API Gemini applicables à l’offre utilisée par Maelio. Consulte-les sur ai.google.dev.</p>
+      </LegalSection>
+
+      <LegalSection title="5. Avec qui sont partagées tes données ?">
+        <ul className={listClass}>
+          <li><strong>Supabase</strong> : comptes, base de données et fichiers (serveurs en France).</li>
+          <li><strong>Netlify</strong> : hébergement du site et exécution des fonctions serveur (États-Unis).</li>
+          <li><strong>Google</strong> : fonctions d’IA et connexion avec Google si tu la choisis (États-Unis).</li>
+        </ul>
+        <p>Ces prestataires agissent comme sous-traitants. Lorsque des données sont transférées hors de l’Union européenne, elles le sont avec des garanties prévues par le RGPD (clauses contractuelles types ou cadre de protection des données UE–États-Unis, selon le prestataire).</p>
+      </LegalSection>
+
+      <LegalSection title="6. Combien de temps sont-elles conservées ?">
+        <p>Tes données sont conservées tant que ton compte existe. Quand tu supprimes ton compte (Paramètres, « Supprimer mon compte »), tes données (profil, matières, notes, mémos, devoirs, fichiers, conversations et résultats d’IA) sont supprimées. Les journaux techniques de l’hébergeur sont conservés pour une durée limitée, fixée par celui-ci.</p>
+      </LegalSection>
+
+      <LegalSection title="7. Tes droits">
+        <p>Tu disposes d’un droit d’accès, de rectification, d’effacement, de limitation, d’opposition et de portabilité sur tes données.</p>
+        <ul className={listClass}>
+          <li><strong>Accès et portabilité</strong> : le bouton « Télécharger mes données » dans Paramètres t’envoie un fichier contenant tes données (les fichiers importés eux-mêmes restent téléchargeables depuis chaque matière).</li>
+          <li><strong>Rectification</strong> : modifie ton prénom, tes notes et tes contenus directement dans l’application.</li>
+          <li><strong>Effacement</strong> : « Supprimer mon compte » dans Paramètres.</li>
+          <li><strong>Autres demandes</strong> : écris à {show(PUBLISHER.email)}.</li>
+        </ul>
+        <p>Si tu estimes que tes droits ne sont pas respectés, tu peux déposer une réclamation auprès de la CNIL (cnil.fr).</p>
+      </LegalSection>
+
+      <LegalSection title="8. Mineurs">
+        <p>Maelio s’adresse aux élèves et aux étudiants. En France, un mineur de moins de 15 ans ne peut s’inscrire à un service en ligne qu’avec l’accord de l’un de ses parents ou de son représentant légal. En créant un compte, tu confirmes avoir au moins 15 ans ou avoir cet accord.</p>
+      </LegalSection>
+
+      <LegalSection title="9. Cookies et stockage local">
+        <p>Maelio utilise uniquement le stockage strictement nécessaire à son fonctionnement (maintien de ta session de connexion, préférences d’affichage, installation de l’application). Il n’y a ni publicité ni outil de mesure d’audience à ce jour : aucun bandeau de consentement n’est donc nécessaire. Si cela change, ton accord te sera demandé avant tout dépôt de traceur non essentiel.</p>
+        <p>Les polices d’écriture sont chargées depuis le service Google Fonts : ta navigation peut donc transmettre ton adresse IP à Google.</p>
+      </LegalSection>
+
+      <LegalSection title="10. Sécurité">
+        <p>Tes données sont protégées par des règles d’accès qui réservent chaque contenu à son propriétaire, par un chiffrement des échanges (HTTPS) et par un stockage privé des fichiers. Aucun système n’est infaillible : choisis un mot de passe solide et unique.</p>
+      </LegalSection>
+
+      <LegalSection title="11. Modifications">
+        <p>Cette politique peut évoluer, par exemple avec l’arrivée d’un abonnement. La date de dernière mise à jour figure en haut de la page.</p>
+      </LegalSection>
+    </LegalPage>
+  );
+}

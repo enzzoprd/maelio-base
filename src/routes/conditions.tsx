@@ -1,0 +1,64 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { LegalPage, LegalSection, listClass } from '@/components/maelio/legal-layout';
+import { LEGAL_UPDATED, PUBLISHER, show } from '@/lib/legal';
+
+export const Route = createFileRoute('/conditions')({
+  head: () => ({ meta: [{ title: 'Conditions d’utilisation — Maelio' }, { name: 'description', content: 'Les règles d’utilisation de Maelio.' }] }),
+  component: Conditions,
+});
+
+function Conditions() {
+  return (
+    <LegalPage title="Conditions d’utilisation" updated={LEGAL_UPDATED}>
+      <LegalSection title="1. Objet">
+        <p>Maelio est un espace d’étude en ligne : organisation des cours (matières, notes, mémos, fichiers, devoirs) et outils d’aide à la révision (scanner, assistant IA, résumés, quiz, cartes de révision, formules et calculatrice). Ces conditions précisent les règles d’utilisation du service. En créant un compte, tu les acceptes.</p>
+      </LegalSection>
+
+      <LegalSection title="2. Compte">
+        <ul className={listClass}>
+          <li>Tu dois avoir au moins 15 ans, ou l’accord d’un parent ou de ton représentant légal.</li>
+          <li>Les informations que tu fournis doivent être exactes. Tu es responsable de la confidentialité de ton mot de passe.</li>
+          <li>Tu peux supprimer ton compte à tout moment depuis Paramètres : tes données sont alors supprimées.</li>
+        </ul>
+      </LegalSection>
+
+      <LegalSection title="3. Utilisation du service">
+        <p>Tu t’engages à utiliser Maelio de façon loyale. Il est interdit notamment de :</p>
+        <ul className={listClass}>
+          <li>tenter d’accéder aux données d’autres utilisateurs, de contourner la sécurité ou les limites de crédits ;</li>
+          <li>envoyer des contenus illicites, haineux, violents, ou portant atteinte aux droits d’autrui (par exemple des documents protégés que tu n’as pas le droit de partager) ;</li>
+          <li>utiliser le service de manière automatisée ou excessive, ou pour perturber son fonctionnement ;</li>
+          <li>utiliser l’IA pour tricher à un examen ou produire des contenus dangereux.</li>
+        </ul>
+        <p>L’éditeur peut suspendre un compte qui ne respecte pas ces règles.</p>
+      </LegalSection>
+
+      <LegalSection title="4. Tes contenus">
+        <p>Tes notes, mémos, fichiers et questions restent les tiens. Tu autorises Maelio à les stocker et à les traiter uniquement pour te fournir le service, y compris en les transmettant à Google pour générer les réponses de l’IA, comme expliqué dans la <a className="text-primary underline" href="/confidentialite">politique de confidentialité</a>.</p>
+      </LegalSection>
+
+      <LegalSection title="5. Intelligence artificielle et crédits">
+        <ul className={listClass}>
+          <li>Les résultats de l’IA (réponses, résumés, quiz, cartes) peuvent être inexacts ou incomplets. Vérifie-les avec ton cours : ils ne remplacent ni un enseignant, ni un professionnel.</li>
+          <li>L’usage de l’IA est limité par des crédits quotidiens, qui se renouvellent chaque jour. Ces limites peuvent évoluer.</li>
+        </ul>
+      </LegalSection>
+
+      <LegalSection title="6. Disponibilité">
+        <p>Maelio est fourni « en l’état ». Le service peut être interrompu pour maintenance ou en cas d’incident, et des fonctionnalités peuvent évoluer. Pense à conserver une copie des documents importants : le bouton « Télécharger mes données » dans Paramètres te permet d’en récupérer une.</p>
+      </LegalSection>
+
+      <LegalSection title="7. Responsabilité">
+        <p>L’éditeur répond des dommages dans les limites prévues par la loi. Il ne peut être tenu responsable des erreurs des contenus générés par l’IA ni de l’utilisation que tu en fais, notamment pour tes devoirs et tes examens.</p>
+      </LegalSection>
+
+      <LegalSection title="8. Modification des conditions">
+        <p>Ces conditions peuvent être modifiées, par exemple avec l’arrivée d’un abonnement. La date de dernière mise à jour figure en haut de la page ; en cas de changement important, tu en seras informé dans l’application.</p>
+      </LegalSection>
+
+      <LegalSection title="9. Contact et droit applicable">
+        <p>Pour toute question : {show(PUBLISHER.email)}. Les présentes conditions sont soumises au droit français. En cas de litige, les tribunaux français sont compétents, sous réserve des règles protégeant les consommateurs.</p>
+      </LegalSection>
+    </LegalPage>
+  );
+}
