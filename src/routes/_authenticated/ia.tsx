@@ -13,6 +13,7 @@ import { notesQuery } from '@/lib/workspace';
 import { memosQuery } from '@/lib/memos';
 import { DAILY_FREE_CREDITS } from '@/lib/credits';
 import { creditsQuery } from '@/lib/credits-query';
+import { creditLimitQuery } from '@/lib/plan';
 import { askAssistant } from '@/lib/ia.functions';
 import { prepareAttachment, type Attachment } from '@/lib/attachment';
 import { conversationsQuery, deleteConversation, messagesQuery, type Conversation, type StoredMessage } from '@/lib/ia-history';
@@ -34,6 +35,7 @@ function IaPage() {
   const { user } = Route.useRouteContext();
   const queryClient = useQueryClient();
   const { data: credits } = useQuery(creditsQuery(user.id));
+  const { data: creditMax = DAILY_FREE_CREDITS } = useQuery(creditLimitQuery(user.id));
   const { data: notes = [] } = useQuery(notesQuery(user.id));
   const { data: memos = [] } = useQuery(memosQuery(user.id));
   const { data: conversations = [] } = useQuery(conversationsQuery(user.id));
@@ -155,7 +157,7 @@ function IaPage() {
           <p className="intro-sub">Pose tes questions de cours à l’assistant de révision.</p>
         </div>
         <p className="text-sm text-muted-foreground" role="status">
-          {credits === undefined ? 'Crédits IA du jour…' : `Crédits IA du jour : ${credits} / ${DAILY_FREE_CREDITS}`}
+          {credits === undefined ? 'Crédits IA du jour…' : `Crédits IA du jour : ${credits} / ${creditMax}`}
         </p>
       </div>
 

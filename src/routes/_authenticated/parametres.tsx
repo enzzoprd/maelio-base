@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { PageSkeleton } from '@/components/maelio/visuals';
 import { LegalLinks } from '@/components/maelio/legal-layout';
+import { PlanCard } from '@/components/maelio/plan-card';
 import { pageHead } from '@/lib/maelio';
 import { frenchAuthError, profileQuery } from '@/lib/profile';
 import { useAvatarUrl } from '@/lib/workspace';
@@ -153,6 +154,8 @@ function SettingsPage() {
             </form>
           </section>
         )}
+
+        <PlanCard userId={user.id} />
 
         <section className="rounded-lg border bg-card p-6">
           <h2 className="text-lg font-semibold">Mes données</h2>

@@ -13,6 +13,7 @@ import { memosQuery } from '@/lib/memos';
 import { conversationsQuery } from '@/lib/ia-history';
 import { DAILY_FREE_CREDITS } from '@/lib/credits';
 import { creditsQuery } from '@/lib/credits-query';
+import { creditLimitQuery } from '@/lib/plan';
 import { prepareAttachment, type Attachment } from '@/lib/attachment';
 import { transformContent } from '@/lib/transform.functions';
 import { KIND_LABEL, asCards, asQuiz, asSummary, creationsQuery, deleteCreation, type Creation, type CreationKind, type Flashcard, type QuizQuestion } from '@/lib/creations';
@@ -38,6 +39,7 @@ function TransformerPage() {
   const { user } = Route.useRouteContext();
   const queryClient = useQueryClient();
   const { data: credits } = useQuery(creditsQuery(user.id, 'transform'));
+  const { data: creditMax = DAILY_FREE_CREDITS } = useQuery(creditLimitQuery(user.id));
   const { data: notes = [] } = useQuery(notesQuery(user.id));
   const { data: memos = [] } = useQuery(memosQuery(user.id));
   const { data: creations = [] } = useQuery(creationsQuery(user.id));
@@ -123,7 +125,7 @@ function TransformerPage() {
           <p className="intro-sub">Transforme un cours en résumé, quiz ou cartes de révision.</p>
         </div>
         <p className="text-sm text-muted-foreground" role="status">
-          {credits === undefined ? 'Crédits Révisions du jour…' : `Crédits Révisions du jour : ${credits} / ${DAILY_FREE_CREDITS}`}
+          {credits === undefined ? 'Crédits Révisions du jour…' : `Crédits Révisions du jour : ${credits} / ${creditMax}`}
         </p>
       </div>
 

@@ -13,6 +13,7 @@ import { pageHead } from '@/lib/maelio';
 import { subjectsQuery } from '@/lib/workspace';
 import { DAILY_FREE_CREDITS } from '@/lib/credits';
 import { creditsQuery } from '@/lib/credits-query';
+import { creditLimitQuery } from '@/lib/plan';
 import { scanDocument } from '@/lib/scanner.functions';
 
 export const Route = createFileRoute('/_authenticated/scanner')({
@@ -43,6 +44,7 @@ function ScannerPage() {
   const { user } = Route.useRouteContext();
   const queryClient = useQueryClient();
   const { data: credits } = useQuery(creditsQuery(user.id));
+  const { data: creditMax = DAILY_FREE_CREDITS } = useQuery(creditLimitQuery(user.id));
   const { data: subjects = [] } = useQuery(subjectsQuery(user.id));
   const fileInput = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -119,7 +121,7 @@ function ScannerPage() {
           <p className="intro-sub">Photographie un document et récupère son texte.</p>
         </div>
         <p className="text-sm text-muted-foreground" role="status">
-          {credits === undefined ? 'Crédits IA du jour…' : `Crédits IA du jour : ${credits} / ${DAILY_FREE_CREDITS} (partagés avec l’assistant)`}
+          {credits === undefined ? 'Crédits IA du jour…' : `Crédits IA du jour : ${credits} / ${creditMax} (partagés avec l’assistant)`}
         </p>
       </div>
 
