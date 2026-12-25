@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute, Link, Outlet, useChildMatches } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { FolderPlus, Pencil, Trash2 } from 'lucide-react';
@@ -18,12 +18,16 @@ export const Route = createFileRoute('/_authenticated/matieres')({ head: () => p
 function SubjectsPage() {
   const { user } = Route.useRouteContext();
   const queryClient = useQueryClient();
+  const childMatches = useChildMatches();
   const { data: subjects = [] } = useQuery(subjectsQuery(user.id));
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Subject | null>(null);
   const [name, setName] = useState('');
   const [deleting, setDeleting] = useState<Subject | null>(null);
   const [busy, setBusy] = useState(false);
+
+  // Quand une matière est ouverte (/matieres/<id>), on affiche sa page à la place de la liste.
+  if (childMatches.length > 0) return <Outlet />;
 
   function openCreate() { setEditing(null); setName(''); setDialogOpen(true); }
   function openEdit(s: Subject) { setEditing(s); setName(s.name); setDialogOpen(true); }
