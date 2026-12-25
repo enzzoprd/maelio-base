@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { DAILY_FREE_CREDITS } from '@/lib/credits';
 import { creditsQuery } from '@/lib/credits-query';
+import { creditLimitQuery } from '@/lib/plan';
 import { askAssistant } from '@/lib/ia.functions';
 
 type Message = { role: 'user' | 'assistant'; content: string };
@@ -14,6 +15,7 @@ type Message = { role: 'user' | 'assistant'; content: string };
 export function MiniAssistant({ userId, prefill, compact = false }: { userId: string; prefill: { id: number; text: string } | null; compact?: boolean }) {
   const queryClient = useQueryClient();
   const { data: credits } = useQuery(creditsQuery(userId, 'ai'));
+  const { data: creditMax = DAILY_FREE_CREDITS } = useQuery(creditLimitQuery(userId));
   const [messages, setMessages] = useState<Message[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [input, setInput] = useState('');
@@ -60,7 +62,7 @@ export function MiniAssistant({ userId, prefill, compact = false }: { userId: st
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-sm font-semibold">Assistance IA</h3>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-muted-foreground" role="status">{credits === undefined ? '…' : `${credits} / ${DAILY_FREE_CREDITS} crédits`}</span>
+          <span className="text-xs text-muted-foreground" role="status">{credits === undefined ? '…' : `${credits} / ${creditMax} crédits`}</span>
           {messages.length > 0 && (
             <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => { setMessages([]); setConversationId(null); setError(null); }}>Nouvelle</Button>
           )}
