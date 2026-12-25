@@ -44,19 +44,30 @@ function Conditions() {
         </ul>
       </LegalSection>
 
-      <LegalSection title="6. Disponibilité">
+      <LegalSection title="6. Abonnement Premium">
+        <ul className={listClass}>
+          <li><strong>Offre</strong> : Maelio Premium est un abonnement mensuel à 4,99 € par mois (TVA : {show(PUBLISHER.vat)}). Il porte à 10 le nombre de crédits quotidiens pour l’assistant et le scanner, et à 10 pour les Révisions. L’offre gratuite reste disponible.</li>
+          <li><strong>Paiement</strong> : le paiement est réalisé sur la page sécurisée de Stripe. L’abonnement se renouvelle chaque mois jusqu’à sa résiliation. Maelio ne voit ni ne stocke ta carte bancaire.</li>
+          <li><strong>Résiliation</strong> : tu peux résilier à tout moment depuis Paramètres, en quelques clics. Tu gardes Premium jusqu’à la fin de la période déjà payée, puis tu repasses à l’offre gratuite. Tu peux annuler la résiliation avant cette date.</li>
+          <li><strong>Droit de rétractation</strong> : tu disposes de 14 jours à compter de la souscription pour te rétracter. Comme tu demandes l’accès immédiat au service, si tu te rétractes pendant ce délai, tu ne paies que la part du service déjà utilisée. Pour te rétracter, écris à {show(PUBLISHER.email)}.</li>
+          <li><strong>Mineurs</strong> : l’abonnement est réservé aux personnes majeures ou à celles qui ont l’accord de leur représentant légal.</li>
+          <li><strong>Évolution des prix</strong> : tout changement de prix t’est annoncé à l’avance, et tu peux alors résilier avant qu’il s’applique.</li>
+        </ul>
+      </LegalSection>
+
+      <LegalSection title="7. Disponibilité">
         <p>Maelio est fourni « en l’état ». Le service peut être interrompu pour maintenance ou en cas d’incident, et des fonctionnalités peuvent évoluer. Pense à conserver une copie des documents importants : le bouton « Télécharger mes données » dans Paramètres te permet d’en récupérer une.</p>
       </LegalSection>
 
-      <LegalSection title="7. Responsabilité">
+      <LegalSection title="8. Responsabilité">
         <p>L’éditeur répond des dommages dans les limites prévues par la loi. Il ne peut être tenu responsable des erreurs des contenus générés par l’IA ni de l’utilisation que tu en fais, notamment pour tes devoirs et tes examens.</p>
       </LegalSection>
 
-      <LegalSection title="8. Modification des conditions">
+      <LegalSection title="9. Modification des conditions">
         <p>Ces conditions peuvent être modifiées, par exemple avec l’arrivée d’un abonnement. La date de dernière mise à jour figure en haut de la page ; en cas de changement important, tu en seras informé dans l’application.</p>
       </LegalSection>
 
-      <LegalSection title="9. Contact et droit applicable">
+      <LegalSection title="10. Contact et droit applicable">
         <p>Pour toute question : {show(PUBLISHER.email)}. Les présentes conditions sont soumises au droit français. En cas de litige, les tribunaux français sont compétents, sous réserve des règles protégeant les consommateurs.</p>
       </LegalSection>
     </LegalPage>

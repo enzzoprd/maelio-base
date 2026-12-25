@@ -22,6 +22,7 @@ function MentionsLegales() {
           <li>Statut : {show(PUBLISHER.status)}</li>
           <li>Adresse : {show(PUBLISHER.address)}</li>
           <li>Contact : {show(PUBLISHER.email)}</li>
+          <li>TVA : {show(PUBLISHER.vat)}</li>
           <li>Directeur de la publication : {show(PUBLISHER.name)}</li>
         </ul>
       </LegalSection>
@@ -32,6 +33,7 @@ function MentionsLegales() {
           <li><strong>Comptes, base de données et fichiers</strong> : Supabase (serveurs situés en France, région de Paris) (supabase.com).</li>
           <li><strong>Fonctions d’intelligence artificielle</strong> (assistant, scanner, révisions) : Google, via l’API Gemini.</li>
           <li><strong>Connexion avec Google</strong> (facultative) : Google.</li>
+          <li><strong>Paiement de l’abonnement Premium</strong> : Stripe Payments Europe, Ltd. (stripe.com). Les données de carte bancaire sont traitées par Stripe et ne sont jamais stockées par Maelio.</li>
         </ul>
         <p>Le détail des données traitées par ces prestataires figure dans la <a className="text-primary underline" href="/confidentialite">politique de confidentialité</a>.</p>
       </LegalSection>
