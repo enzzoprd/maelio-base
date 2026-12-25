@@ -1,7 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { DAILY_FREE_CREDITS } from '@/lib/credits';
 
 const inputSchema = z.object({
   imageBase64: z.string().min(100).max(4_000_000).regex(/^[A-Za-z0-9+/]+={0,2}$/),
@@ -29,13 +28,15 @@ export const scanDocument = createServerFn({ method: 'POST' })
     const userId = context.userId;
 
     // 1. Réserver un crédit (atomique, côté base de données).
-    const { data: left, error: creditError } = await admin.rpc('consume_ai_credit', { p_user_id: userId, p_limit: DAILY_FREE_CREDITS });
+    const { dailyLimit } = await import('@/lib/gemini.server');
+    const limit = await dailyLimit(userId);
+    const { data: left, error: creditError } = await admin.rpc('consume_ai_credit', { p_user_id: userId, p_limit: limit });
     if (creditError || typeof left !== 'number') {
       console.error('[scanDocument] crédits indisponibles', creditError?.message ?? 'réponse inattendue');
       throw new Error('Le scanner est indisponible pour le moment. Réessaie plus tard.');
     }
     if (left === -2) throw new Error('Maelio est très sollicité aujourd’hui : la limite quotidienne de l’IA est atteinte. Ton crédit n’a pas été utilisé, réessaie demain.');
-    if (left < 0) throw new Error(`Tu as utilisé tes ${DAILY_FREE_CREDITS} crédits du jour. Ils reviennent demain.`);
+    if (left < 0) throw new Error(`Tu as utilisé tes ${limit} crédits du jour. Ils reviennent demain.`);
 
     // 2. Lire l'image avec Gemini ; si cela échoue, le crédit est rendu.
     let text = '';

@@ -8,12 +8,14 @@
  *  - status   : « Particulier » ou la forme juridique avec le numéro SIREN (ex. « Micro-entreprise, SIREN 123 456 789 »)
  *  - address  : adresse postale de l'éditeur
  *  - email    : adresse e-mail de contact (elle sert aussi à exercer les droits sur les données personnelles)
+ *  - vat      : mention de TVA pour l'abonnement Premium (ex. « TVA non applicable, article 293 B du CGI » en micro-entreprise)
  */
 export const PUBLISHER = {
   name: '',
   status: '',
   address: '',
   email: '',
+  vat: '',
 };
 
 export const LEGAL_UPDATED = 'décembre 2026';
