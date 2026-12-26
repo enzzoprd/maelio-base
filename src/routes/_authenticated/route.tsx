@@ -2,6 +2,9 @@ import { createFileRoute, redirect } from '@tanstack/react-router';
 import { supabase } from '@/integrations/supabase/client';
 import { AppShell } from '@/components/maelio/app-shell';
 import { ToolsPanel } from '@/components/maelio/tools-panel';
+import { AccessibilityPanel } from '@/components/maelio/accessibility-panel';
+import { DictationButton } from '@/components/maelio/dictation-button';
+import { CookieNotice } from '@/components/maelio/cookie-notice';
 import { accessQuery, isActive } from '@/lib/access';
 
 function AuthenticatedLayout() {
@@ -9,6 +12,9 @@ function AuthenticatedLayout() {
     <>
       <AppShell />
       <ToolsPanel />
+      <AccessibilityPanel />
+      <DictationButton />
+      <CookieNotice />
     </>
   );
 }

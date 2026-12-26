@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { CustomFormulas } from '@/components/maelio/custom-formulas';
 import { FORMULA_SUBJECTS, searchFormulas, type FormulaSubject } from '@/lib/formulas';
 
 /** Bibliothèque de formules : recherche + filtre par matière. `onExplain` pré-remplit une question pour l'assistant. */
@@ -39,6 +40,8 @@ export function FormulasView({ onExplain }: { onExplain?: (text: string) => void
       <p className="text-xs text-muted-foreground" role="status" aria-live="polite">
         {results.length === 0 ? tr('Aucune formule ne correspond.') : `${results.length} formule${results.length > 1 ? 's' : ''}`}
       </p>
+
+      <CustomFormulas query={query} subject={subject}/>
 
       <ul className="space-y-2">
         {results.map(f => ({ ...f, name: tr(f.name), formula: tr(f.formula), note: f.note && tr(f.note) })).map(f => (
