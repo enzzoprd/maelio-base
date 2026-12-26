@@ -31,7 +31,7 @@ function MentionsLegales() {
         <ul className={listClass}>
           <li><strong>Site web et fonctions serveur</strong> : Netlify, Inc., 512 2nd Street, Suite 200, San Francisco, CA 94107, États-Unis (netlify.com).</li>
           <li><strong>Comptes, base de données et fichiers</strong> : Supabase (serveurs situés en France, région de Paris) (supabase.com).</li>
-          <li><strong>Fonctions d’intelligence artificielle</strong> (assistant, scanner, révisions) : Google, via l’API Gemini.</li>
+          <li><strong>Fonctions d’intelligence artificielle</strong> (assistant, scanner, révisions) : Cloudflare, Inc., via le service Workers AI (cloudflare.com).</li>
           <li><strong>Connexion avec Google</strong> (facultative) : Google.</li>
           <li><strong>Paiement de l’abonnement Premium</strong> : Stripe Payments Europe, Ltd. (stripe.com). Les données de carte bancaire sont traitées par Stripe et ne sont jamais stockées par Maelio.</li>
         </ul>

@@ -34,7 +34,7 @@ function Conditions() {
       </LegalSection>
 
       <LegalSection title="4. Tes contenus">
-        <p>Tes notes, mémos, fichiers et questions restent les tiens. Tu autorises Maelio à les stocker et à les traiter uniquement pour te fournir le service, y compris en les transmettant à Google pour générer les réponses de l’IA, comme expliqué dans la <a className="text-primary underline" href="/confidentialite">politique de confidentialité</a>.</p>
+        <p>Tes notes, mémos, fichiers et questions restent les tiens. Tu autorises Maelio à les stocker et à les traiter uniquement pour te fournir le service, y compris en les transmettant à Cloudflare pour générer les réponses de l’IA, comme expliqué dans la <a className="text-primary underline" href="/confidentialite">politique de confidentialité</a>.</p>
       </LegalSection>
 
       <LegalSection title="5. Intelligence artificielle et crédits">

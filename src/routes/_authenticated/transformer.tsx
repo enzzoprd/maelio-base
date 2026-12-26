@@ -204,7 +204,7 @@ function TransformerPage() {
                   </span>
                 )}
               </div>
-              <p className="text-xs text-muted-foreground">Image ou PDF de 3 Mo maximum, envoyé à Google (Gemini) puis non conservé par Maelio.</p>
+              <p className="text-xs text-muted-foreground">Image ou PDF de 3 Mo maximum, envoyé à Cloudflare puis non conservé par Maelio.</p>
             </div>
           )}
         </fieldset>

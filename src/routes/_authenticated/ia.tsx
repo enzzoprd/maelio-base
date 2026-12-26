@@ -244,7 +244,7 @@ function IaPage() {
             <Button type="button" variant="outline" size="icon" aria-label="Joindre une image ou un PDF" title="Joindre une image ou un PDF" onClick={() => fileInput.current?.click()} disabled={busy || preparing}><Paperclip/></Button>
             <Button type="submit" disabled={busy || preparing || noCredits || (!input.trim() && !attachment)} aria-label="Envoyer (1 crédit)"><Send/>Envoyer</Button>
           </form>
-          <p className="text-xs text-muted-foreground">Chaque réponse coûte 1 crédit. Pièce jointe : une image ou un PDF de 3 Mo maximum, envoyé à Google (Gemini) puis non conservé par Maelio (seul son nom apparaît dans l’historique). L’assistant peut se tromper : vérifie avec ton cours. Tes conversations sont enregistrées dans ton compte et supprimées avec lui.</p>
+          <p className="text-xs text-muted-foreground">Chaque réponse coûte 1 crédit. Pièce jointe : une image ou un PDF de 3 Mo maximum, envoyé à Cloudflare puis non conservé par Maelio (seul son nom apparaît dans l’historique). L’assistant peut se tromper : vérifie avec ton cours. Tes conversations sont enregistrées dans ton compte et supprimées avec lui.</p>
         </div>
       </div>
 

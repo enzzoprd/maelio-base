@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { AiUserError } from '@/lib/cloudflare-ai';
 
 const MAX_MESSAGES_PER_CONVERSATION = 60;
 const CONTEXT_MESSAGES = 10; // 5 derniers échanges envoyés à l'IA
@@ -93,9 +94,9 @@ export const askAssistant = createServerFn({ method: 'POST' })
       while (history[0]?.role === 'assistant') history.shift();
     }
 
-    const { generateText, refundCredit, reserveCredit } = await import('@/lib/gemini.server');
+    const { generateText, refundCredit, reserveCredit } = await import('@/lib/ai.server');
 
-    // 3. Réserver un crédit, puis interroger Gemini ; en cas d'échec, le crédit est rendu.
+    // 3. Réserver un crédit, puis interroger l'IA ; en cas d'échec, le crédit est rendu.
     const remaining = await reserveCredit(userId);
     let reply = '';
     try {
@@ -112,6 +113,7 @@ export const askAssistant = createServerFn({ method: 'POST' })
     } catch (error) {
       await refundCredit(userId);
       console.error('[askAssistant] échec', error instanceof Error ? error.message : 'erreur inconnue');
+      if (error instanceof AiUserError) throw new Error(error.message);
       throw new Error('L’assistant n’a pas pu répondre pour le moment. Ton crédit n’a pas été utilisé. Réessaie.');
     }
 

@@ -37,15 +37,16 @@ function Confidentialite() {
       </LegalSection>
 
       <LegalSection title="4. Intelligence artificielle">
-        <p>Quand tu utilises l’assistant, le scanner ou les révisions, le texte, les images ou les PDF concernés sont envoyés à Google (API Gemini) pour générer le résultat. Maelio ne conserve pas les images et PDF que tu envoies à l’IA : seul le nom du fichier peut apparaître dans l’historique d’une conversation. Les conversations et les résultats générés sont enregistrés dans ton compte pour que tu puisses les retrouver, jusqu’à ce que tu les supprimes.</p>
-        <p>Google traite ces données selon les conditions de l’API Gemini applicables à l’offre utilisée par Maelio. Consulte-les sur ai.google.dev.</p>
+        <p>Quand tu utilises l’assistant, le scanner ou les révisions, le texte, les images ou les PDF concernés sont envoyés à Cloudflare (service Workers AI, modèle Gemma) pour générer le résultat. Maelio ne conserve pas les images et PDF que tu envoies à l’IA : seul le nom du fichier peut apparaître dans l’historique d’une conversation. Les conversations et les résultats générés sont enregistrés dans ton compte pour que tu puisses les retrouver, jusqu’à ce que tu les supprimes.</p>
+        <p>D’après sa documentation, Cloudflare n’utilise pas ces contenus pour entraîner des modèles d’IA et ne les traite que le temps nécessaire pour répondre. Détails sur developers.cloudflare.com/workers-ai/platform/data-usage.</p>
       </LegalSection>
 
       <LegalSection title="5. Avec qui sont partagées tes données ?">
         <ul className={listClass}>
           <li><strong>Supabase</strong> : comptes, base de données et fichiers (serveurs en France).</li>
           <li><strong>Netlify</strong> : hébergement du site et exécution des fonctions serveur (États-Unis).</li>
-          <li><strong>Google</strong> : fonctions d’IA et connexion avec Google si tu la choisis (États-Unis).</li>
+          <li><strong>Cloudflare</strong> : fonctions d’IA (entreprise américaine, traitement possible hors de l’Union européenne).</li>
+          <li><strong>Google</strong> : connexion avec Google, uniquement si tu la choisis (États-Unis).</li>
           <li><strong>Stripe</strong> : paiement de l’abonnement Premium, uniquement si tu y souscris.</li>
         </ul>
         <p>Ces prestataires agissent comme sous-traitants. Lorsque des données sont transférées hors de l’Union européenne, elles le sont avec des garanties prévues par le RGPD (clauses contractuelles types ou cadre de protection des données UE–États-Unis, selon le prestataire).</p>

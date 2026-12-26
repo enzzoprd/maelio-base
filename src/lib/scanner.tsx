@@ -157,7 +157,7 @@ function ScannerPage() {
         {error && <p role="alert" className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
 
         {preview && <img src={preview} alt="Aperçu du document à scanner" className="max-h-72 rounded-md border object-contain"/>}
-        {!file && <p className="text-sm text-muted-foreground">L’image est envoyée à Google (Gemini) pour être lue, puis n’est pas conservée par Maelio.</p>}
+        {!file && <p className="text-sm text-muted-foreground">L’image est envoyée à Cloudflare pour être lue, puis n’est pas conservée par Maelio.</p>}
 
         {scanned && (
           <section className="space-y-3 rounded-lg border bg-card p-4" aria-label="Texte extrait">
