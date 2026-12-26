@@ -1,6 +1,6 @@
 -- Âge et accord d'un parent (élèves de 11 à 14 ans).
--- À lancer dans Supabase juste AVANT de mettre en ligne la version du site qui contient la page « /acces ».
--- Dès que ce script est lancé, un compte sans âge déclaré ne voit plus ses contenus tant qu'il n'est pas passé par « /acces ».
+-- Peut être lancé avant la mise en ligne : le blocage ne commence que lorsque la première personne a déclaré son âge,
+-- ce que seule la nouvelle version du site (page « /acces ») permet. L'ancienne version continue donc de marcher.
 begin;
 
 create table public.account_access (
@@ -30,7 +30,7 @@ create policy account_access_select_own on public.account_access for select to a
 -- Seul le mois de naissance est connu : on attend la fin du mois des 15 ans.
 create function public.account_is_active() returns boolean
 language sql stable security definer set search_path to '' as $$
-  select exists (
+  select not exists (select 1 from public.account_access) or exists (
     select 1 from public.account_access a
     where a.user_id = (select auth.uid())
       and (a.status = 'active' or (a.status = 'pending' and current_date >= a.birth_month + interval '15 years 1 month'))

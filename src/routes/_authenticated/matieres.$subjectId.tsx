@@ -20,7 +20,7 @@ import { createCourseAutosave } from '@/lib/course-autosave';
 import type { SaveState } from '@/lib/note-autosave';
 import { formatDate, formatFileSize, homeworkQuery, notesQuery, subjectFilesQuery, subjectsQuery, dueLabel, type SubjectFile } from '@/lib/workspace';
 import { memosQuery } from '@/lib/memos';
-import { ACCEPTED_FILES, fileError } from '@/lib/upload-rules';
+import { ACCEPTED_FILES, fileError, withFileType } from '@/lib/upload-rules';
 import { storageFileName } from '@/lib/storage-name';
 
 export const Route = createFileRoute('/_authenticated/matieres/$subjectId')({
@@ -203,7 +203,7 @@ function SubjectDetailPage() {
     if (problem) { toast.error(problem); if (inputRef.current) inputRef.current.value = ''; return; }
     setBusy(true);
     const path = `${user.id}/${subjectId}/${crypto.randomUUID()}-${storageFileName(file.name)}`;
-    const { error: upError } = await supabase.storage.from('documents').upload(path, file);
+    const { error: upError } = await supabase.storage.from('documents').upload(path, withFileType(file));
     if (upError) { setBusy(false); toast.error(tr('Impossible d’envoyer le fichier. Réessaie.')); return; }
     const { error } = await supabase.from('subject_files').insert({
       user_id: user.id, subject_id: subjectId, file_name: file.name,
