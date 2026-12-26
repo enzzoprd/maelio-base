@@ -1,7 +1,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
-export type Subject = { id: string; name: string; created_at: string };
+export type Subject = { id: string; name: string; created_at: string; color?: string | null };
 export type Note = { id: string; title: string; content: string; subject_id: string | null; updated_at: string };
 
 export const subjectsQuery = (userId: string) =>
@@ -10,7 +10,7 @@ export const subjectsQuery = (userId: string) =>
     queryFn: async (): Promise<Subject[]> => {
       const { data, error } = await supabase
         .from('subjects')
-        .select('id, name, created_at')
+        .select('id, name, created_at, color')
         .eq('user_id', userId)
         .order('created_at', { ascending: true });
       if (error) throw error;

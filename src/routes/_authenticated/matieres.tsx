@@ -12,6 +12,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { FolderArt, PageSkeleton } from '@/components/maelio/visuals';
 import { pageHead } from '@/lib/maelio';
 import { subjectsQuery, type Subject } from '@/lib/workspace';
+import { subjectColorHex } from '@/lib/subject-colors';
 
 export const Route = createFileRoute('/_authenticated/matieres')({ head: () => pageHead('Matières', 'Tous vos cours, chacun à sa place.'), component: SubjectsPage, pendingComponent: PageSkeleton });
 
@@ -71,7 +72,7 @@ function SubjectsPage() {
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="Mes matières">
           {subjects.map(s => (
-            <li key={s.id} className="flex items-center gap-3 rounded-lg border bg-card p-4">
+            <li key={s.id} className="flex items-center gap-3 rounded-lg border bg-card p-4" style={subjectColorHex(s.color) ? { borderLeft: `6px solid ${subjectColorHex(s.color)}` } : undefined}>
               <Link to="/matieres/$subjectId" params={{ subjectId: s.id }} className="flex min-w-0 flex-1 items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring" aria-label={`Ouvrir ${s.name}`}>
                 <FolderArt small/>
                 <span className="truncate font-medium">{s.name}</span>
