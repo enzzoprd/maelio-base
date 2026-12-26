@@ -10,6 +10,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { PageSkeleton } from '@/components/maelio/visuals';
 import { CourseContent } from '@/components/maelio/course-render';
 import { FileViewer } from '@/components/maelio/file-viewer';
+import { QuickAdd } from '@/components/maelio/quick-add';
 import { pageHead } from '@/lib/maelio';
 import { COLORS } from '@/lib/course-format';
 import { COURSE_COLUMNS, MAX_CONTENT, MAX_TITLE, coursePagesQuery, type CoursePage } from '@/lib/course-pages';
@@ -327,11 +328,11 @@ function SubjectDetailPage() {
       </section>
 
       <div className="grid gap-4 md:grid-cols-3">
-        <LinkedCard title="Notes" to="/notes" icon={<NotebookPen size={18} aria-hidden/>} empty="Aucune note pour cette matière." cta="Voir / créer une note"
+        <LinkedCard add={<QuickAdd kind="note" userId={user.id} subjectId={subjectId}/>} title="Notes" to="/notes" icon={<NotebookPen size={18} aria-hidden/>} empty="Aucune note pour cette matière." cta="Voir / créer une note"
           items={subjectNotes.map(n => ({ id: n.id, label: n.title || 'Note sans titre', hint: formatDate(n.updated_at) }))}/>
-        <LinkedCard title="Mémos" to="/memos" icon={<FileText size={18} aria-hidden/>} empty="Aucun mémo pour cette matière." cta="Voir / créer un mémo"
+        <LinkedCard add={<QuickAdd kind="memo" userId={user.id} subjectId={subjectId}/>} title="Mémos" to="/memos" icon={<FileText size={18} aria-hidden/>} empty="Aucun mémo pour cette matière." cta="Voir / créer un mémo"
           items={subjectMemos.map(m => ({ id: m.id, label: m.title || 'Mémo sans titre', hint: m.chapter }))}/>
-        <LinkedCard title="Devoirs à faire" to="/devoirs" icon={<CalendarCheck size={18} aria-hidden/>} empty="Aucun devoir en cours." cta="Voir / ajouter un devoir"
+        <LinkedCard add={<QuickAdd kind="homework" userId={user.id} subjectId={subjectId}/>} title="Devoirs à faire" to="/devoirs" icon={<CalendarCheck size={18} aria-hidden/>} empty="Aucun devoir en cours." cta="Voir / ajouter un devoir"
           items={subjectHomework.map(h => ({ id: h.id, label: h.title, hint: dueLabel(h.due_date) }))}/>
       </div>
 
@@ -362,7 +363,8 @@ function SubjectDetailPage() {
   );
 }
 
-function LinkedCard({ title, to, icon, items, empty, cta }: {
+function LinkedCard({ title, to, icon, items, empty, cta, add }: {
+  add: React.ReactNode;
   title: string;
   to: '/notes' | '/memos' | '/devoirs';
   icon: React.ReactNode;
@@ -385,7 +387,7 @@ function LinkedCard({ title, to, icon, items, empty, cta }: {
           ))}
         </ul>
       )}
-      <Button variant="outline" size="sm" asChild><Link to={to}>{cta}</Link></Button>
+      <div className="flex flex-wrap gap-2">{add}<Button variant="outline" size="sm" asChild><Link to={to}>{cta}</Link></Button></div>
     </section>
   );
 }
