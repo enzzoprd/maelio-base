@@ -1,9 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { LegalPage, LegalSection, listClass } from '@/components/maelio/legal-layout';
 import { LEGAL_UPDATED, PUBLISHER, SELLER, show } from '@/lib/legal';
+import { canonical } from '@/lib/site';
 
 export const Route = createFileRoute('/conditions')({
-  head: () => ({ meta: [{ title: 'Conditions d’utilisation — Maelio' }, { name: 'description', content: 'Les règles d’utilisation de Maelio.' }] }),
+  head: () => ({ meta: [{ title: 'Conditions d’utilisation — Maelio' }, { name: 'description', content: 'Les règles d’utilisation de Maelio.' }], links: canonical('/conditions') }),
   component: Conditions,
 });
 

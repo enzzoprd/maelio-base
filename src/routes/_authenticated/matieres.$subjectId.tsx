@@ -19,6 +19,7 @@ import { createCourseAutosave } from '@/lib/course-autosave';
 import type { SaveState } from '@/lib/note-autosave';
 import { formatDate, formatFileSize, homeworkQuery, notesQuery, subjectFilesQuery, subjectsQuery, dueLabel, type SubjectFile } from '@/lib/workspace';
 import { memosQuery } from '@/lib/memos';
+import { ACCEPTED_FILES, fileError } from '@/lib/upload-rules';
 import { storageFileName } from '@/lib/storage-name';
 
 export const Route = createFileRoute('/_authenticated/matieres/$subjectId')({
@@ -27,7 +28,6 @@ export const Route = createFileRoute('/_authenticated/matieres/$subjectId')({
   pendingComponent: PageSkeleton,
 });
 
-const MAX_SIZE = 50 * 1024 * 1024;
 const STATE_LABEL: Record<SaveState, string> = { saved: 'Enregistré', saving: 'Enregistrement…', pending: 'Modifications en attente…', error: 'Non enregistré' };
 const COLOR_DOT: Record<string, string> = { rouge: 'bg-red-500', bleu: 'bg-blue-500', vert: 'bg-green-600', orange: 'bg-orange-500', violet: 'bg-purple-500' };
 
@@ -198,7 +198,8 @@ function SubjectDetailPage() {
   async function upload(list: FileList | null) {
     const file = list?.[0];
     if (!file) return;
-    if (file.size > MAX_SIZE) { toast.error('Ce fichier dépasse 50 Mo. Choisis un fichier plus léger.'); return; }
+    const problem = await fileError(file);
+    if (problem) { toast.error(problem); if (inputRef.current) inputRef.current.value = ''; return; }
     setBusy(true);
     const path = `${user.id}/${subjectId}/${crypto.randomUUID()}-${storageFileName(file.name)}`;
     const { error: upError } = await supabase.storage.from('documents').upload(path, file);
@@ -352,7 +353,7 @@ function SubjectDetailPage() {
           <h2 id="fichiers-title" className="text-xl font-semibold">Mes fichiers</h2>
           <Button onClick={() => inputRef.current?.click()} disabled={busy}><Upload/>{busy ? 'Envoi en cours…' : 'Ajouter un fichier'}</Button>
         </div>
-        <input ref={inputRef} type="file" className="sr-only" aria-label="Choisir un fichier à ajouter" onChange={e => upload(e.target.files)}/>
+        <input ref={inputRef} type="file" accept={ACCEPTED_FILES} className="sr-only" aria-label="Choisir un fichier à ajouter" onChange={e => upload(e.target.files)}/>
         {files.length === 0 ? (
           <p className="rounded-lg border border-dashed p-4 text-muted-foreground">Ajoute tes PDF, tes images ou tes exercices : clique ensuite sur un fichier pour le lire ici.</p>
         ) : (

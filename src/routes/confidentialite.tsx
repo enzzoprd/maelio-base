@@ -1,9 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { LegalPage, LegalSection, listClass } from '@/components/maelio/legal-layout';
 import { LEGAL_UPDATED, PUBLISHER, show } from '@/lib/legal';
+import { canonical } from '@/lib/site';
 
 export const Route = createFileRoute('/confidentialite')({
-  head: () => ({ meta: [{ title: 'Politique de confidentialité — Maelio' }, { name: 'description', content: 'Comment Maelio traite tes données personnelles et comment exercer tes droits.' }] }),
+  head: () => ({ meta: [{ title: 'Politique de confidentialité — Maelio' }, { name: 'description', content: 'Comment Maelio traite tes données personnelles et comment exercer tes droits.' }], links: canonical('/confidentialite') }),
   component: Confidentialite,
 });
 

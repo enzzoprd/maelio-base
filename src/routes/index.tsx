@@ -4,10 +4,12 @@ import { supabase } from '@/integrations/supabase/client';
 import { FolderOpen, NotebookPen, Sparkles, ListTodo } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Brand } from '@/components/maelio/visuals';
+import { LegalLinks } from '@/components/maelio/legal-layout';
 import { pageHead } from '@/lib/maelio';
+import { canonical } from '@/lib/site';
 
 export const Route = createFileRoute('/')({
-  head: () => pageHead('Ton espace étudiant tout-en-un', 'Maelio réunit tes matières, notes, documents, devoirs et un assistant IA éducatif au même endroit.'),
+  head: () => ({ ...pageHead('Ton espace étudiant tout-en-un', 'Maelio réunit tes matières, notes, documents, devoirs et un assistant IA éducatif au même endroit.'), links: canonical('/') }),
   component: Landing,
 });
 
@@ -43,6 +45,7 @@ function Landing() {
           ))}
         </ul>
       </section>
+      <footer className="border-t pt-4"><LegalLinks /></footer>
     </main>
   );
 }

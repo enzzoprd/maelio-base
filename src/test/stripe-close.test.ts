@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { stopStripeBilling } from '@/lib/stripe-close';
+import { hasRunningSubscription, openCheckoutUrl, stopStripeBilling } from '@/lib/stripe-close';
 
-type Item = { id: string; status?: string };
+type Item = { id: string; status?: string; url?: string };
 
 function fakeStripe({ sessions = [], subscriptions = [], failOn }: { sessions?: Item[]; subscriptions?: Item[][]; failOn?: string }) {
   const calls: string[] = [];
@@ -40,5 +40,24 @@ describe('stopStripeBilling', () => {
   it('signale l’échec pour que le compte ne soit pas supprimé', async () => {
     fakeStripe({ subscriptions: [[{ id: 'sub_1', status: 'active' }]], failOn: 'subscriptions/' });
     await expect(stopStripeBilling('sk_test', 'cus_1')).rejects.toThrow('500');
+  });
+});
+
+describe('protection contre le double abonnement', () => {
+  it('repère un abonnement en cours', async () => {
+    fakeStripe({ subscriptions: [[{ id: 'sub_1', status: 'canceled' }, { id: 'sub_2', status: 'active' }]] });
+    expect(await hasRunningSubscription('sk_test', 'cus_1')).toBe(true);
+  });
+
+  it('ignore un abonnement terminé', async () => {
+    fakeStripe({ subscriptions: [[{ id: 'sub_1', status: 'canceled' }]] });
+    expect(await hasRunningSubscription('sk_test', 'cus_1')).toBe(false);
+  });
+
+  it('réutilise la page de paiement déjà ouverte', async () => {
+    fakeStripe({ sessions: [{ id: 'cs_1', url: 'https://checkout.stripe.com/c/1' }] });
+    expect(await openCheckoutUrl('sk_test', 'cus_1')).toBe('https://checkout.stripe.com/c/1');
+    fakeStripe({});
+    expect(await openCheckoutUrl('sk_test', 'cus_1')).toBeNull();
   });
 });

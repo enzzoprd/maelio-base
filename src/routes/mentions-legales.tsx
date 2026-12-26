@@ -1,9 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { LegalPage, LegalSection, listClass } from '@/components/maelio/legal-layout';
 import { LEGAL_UPDATED, MISSING, PUBLISHER, SELLER, legalComplete, show } from '@/lib/legal';
+import { canonical } from '@/lib/site';
 
 export const Route = createFileRoute('/mentions-legales')({
-  head: () => ({ meta: [{ title: 'Mentions légales — Maelio' }, { name: 'description', content: 'Éditeur, hébergement et informations légales de Maelio.' }] }),
+  head: () => ({ meta: [{ title: 'Mentions légales — Maelio' }, { name: 'description', content: 'Éditeur, hébergement et informations légales de Maelio.' }], links: canonical('/mentions-legales') }),
   component: MentionsLegales,
 });
 

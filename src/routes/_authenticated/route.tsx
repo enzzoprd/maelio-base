@@ -14,6 +14,7 @@ function AuthenticatedLayout() {
 
 export const Route = createFileRoute('/_authenticated')({
   ssr: false,
+  head: () => ({ meta: [{ name: 'robots', content: 'noindex' }] }),
   beforeLoad: async ({ location }) => {
     const { data } = await supabase.auth.getUser();
     if (!data.user) throw redirect({ to: '/connexion', search: { redirect: location.href } });

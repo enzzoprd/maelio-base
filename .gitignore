@@ -30,3 +30,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Secrets : le fichier .env suivi ne contient que des clés publiques Supabase. N'y ajoute jamais de clé secrète.
+.env.*
+!.env.example
