@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requireAiAccess } from '@/lib/access.functions';
 import { AiUserError } from '@/lib/cloudflare-ai';
 
 const attachmentSchema = z.object({
@@ -96,7 +96,7 @@ function parseJson(raw: string): unknown {
 type Part = { text: string } | { inline_data: { mime_type: string; data: string } };
 
 export const transformContent = createServerFn({ method: 'POST' })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAiAccess])
   .inputValidator((data: unknown) => inputSchema.parse(data))
   .handler(async ({ data, context }) => {
     const userId = context.userId;

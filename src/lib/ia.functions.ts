@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requireAiAccess } from '@/lib/access.functions';
 import { AiUserError } from '@/lib/cloudflare-ai';
 
 const MAX_MESSAGES_PER_CONVERSATION = 60;
@@ -47,7 +47,7 @@ const text = (value: unknown) => (typeof value === 'string' ? value : '');
 type HistoryMessage = { role: 'user' | 'assistant'; content: string };
 
 export const askAssistant = createServerFn({ method: 'POST' })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAiAccess])
   .inputValidator((data: unknown) => inputSchema.parse(data))
   .handler(async ({ data, context }) => {
     const userId = context.userId;

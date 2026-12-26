@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requirePremiumAccess } from '@/lib/access.functions';
 import { hasRunningSubscription, openCheckoutUrl } from '@/lib/stripe-close';
 
 const PRICE_CENTS = 499; // 4,99 € par mois
@@ -36,7 +37,7 @@ async function adminAndRow(userId: string) {
 
 /** Ouvre la page de paiement sécurisée de Stripe (abonnement mensuel Premium). */
 export const createCheckout = createServerFn({ method: 'POST' })
-  .middleware([requireSupabaseAuth])
+  .middleware([requirePremiumAccess])
   .handler(async ({ context }) => {
     const key = process.env['STRIPE_SECRET_KEY'];
     if (!key) throw new Error(NOT_READY);

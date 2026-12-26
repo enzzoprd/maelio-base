@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requireAiAccess } from '@/lib/access.functions';
 import { AiUserError } from '@/lib/cloudflare-ai';
 
 const inputSchema = z.object({
@@ -18,7 +18,7 @@ type RpcClient = {
 };
 
 export const scanDocument = createServerFn({ method: 'POST' })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAiAccess])
   .inputValidator((data: unknown) => inputSchema.parse(data))
   .handler(async ({ data, context }) => {
     if (!process.env['CLOUDFLARE_ACCOUNT_ID'] || !process.env['CLOUDFLARE_AI_TOKEN']) throw new Error('Le scanner n’est pas encore configuré. Réessaie plus tard.');

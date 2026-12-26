@@ -11,12 +11,19 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AccesRouteImport } from './routes/acces'
+import { Route as AccordParentRouteImport } from './routes/accord-parent'
+import { Route as ConditionsRouteImport } from './routes/conditions'
+import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
 import { Route as ConnexionRouteImport } from './routes/connexion'
+import { Route as MatieresRouteImport } from './routes/matieres'
+import { Route as MentionsLegalesRouteImport } from './routes/mentions-legales'
 import { Route as ReinitialiserMotDePasseRouteImport } from './routes/reinitialiser-mot-de-passe'
 import { Route as AuthenticatedAccueilRouteImport } from './routes/_authenticated/accueil'
 import { Route as AuthenticatedDevoirsRouteImport } from './routes/_authenticated/devoirs'
 import { Route as AuthenticatedIaRouteImport } from './routes/_authenticated/ia'
 import { Route as AuthenticatedMatieresRouteImport } from './routes/_authenticated/matieres'
+import { Route as AuthenticatedMemosRouteImport } from './routes/_authenticated/memos'
 import { Route as AuthenticatedNotesRouteImport } from './routes/_authenticated/notes'
 import { Route as AuthenticatedOutilsRouteImport } from './routes/_authenticated/outils'
 import { Route as AuthenticatedParametresRouteImport } from './routes/_authenticated/parametres'
@@ -33,9 +40,39 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccesRoute = AccesRouteImport.update({
+  id: '/acces',
+  path: '/acces',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccordParentRoute = AccordParentRouteImport.update({
+  id: '/accord-parent',
+  path: '/accord-parent',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConditionsRoute = ConditionsRouteImport.update({
+  id: '/conditions',
+  path: '/conditions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfidentialiteRoute = ConfidentialiteRouteImport.update({
+  id: '/confidentialite',
+  path: '/confidentialite',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ConnexionRoute = ConnexionRouteImport.update({
   id: '/connexion',
   path: '/connexion',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MatieresRoute = MatieresRouteImport.update({
+  id: '/matieres',
+  path: '/matieres',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MentionsLegalesRoute = MentionsLegalesRouteImport.update({
+  id: '/mentions-legales',
+  path: '/mentions-legales',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReinitialiserMotDePasseRoute = ReinitialiserMotDePasseRouteImport.update({
@@ -61,6 +98,11 @@ const AuthenticatedIaRoute = AuthenticatedIaRouteImport.update({
 const AuthenticatedMatieresRoute = AuthenticatedMatieresRouteImport.update({
   id: '/matieres',
   path: '/matieres',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMemosRoute = AuthenticatedMemosRouteImport.update({
+  id: '/memos',
+  path: '/memos',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedNotesRoute = AuthenticatedNotesRouteImport.update({
@@ -98,12 +140,18 @@ const AuthenticatedMatieresSubjectIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/acces': typeof AccesRoute
+  '/accord-parent': typeof AccordParentRoute
+  '/conditions': typeof ConditionsRoute
+  '/confidentialite': typeof ConfidentialiteRoute
   '/connexion': typeof ConnexionRoute
+  '/matieres': typeof AuthenticatedMatieresRouteWithChildren
+  '/mentions-legales': typeof MentionsLegalesRoute
   '/reinitialiser-mot-de-passe': typeof ReinitialiserMotDePasseRoute
   '/accueil': typeof AuthenticatedAccueilRoute
   '/devoirs': typeof AuthenticatedDevoirsRoute
   '/ia': typeof AuthenticatedIaRoute
-  '/matieres': typeof AuthenticatedMatieresRouteWithChildren
+  '/memos': typeof AuthenticatedMemosRoute
   '/notes': typeof AuthenticatedNotesRoute
   '/outils': typeof AuthenticatedOutilsRoute
   '/parametres': typeof AuthenticatedParametresRoute
@@ -113,12 +161,18 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/acces': typeof AccesRoute
+  '/accord-parent': typeof AccordParentRoute
+  '/conditions': typeof ConditionsRoute
+  '/confidentialite': typeof ConfidentialiteRoute
   '/connexion': typeof ConnexionRoute
+  '/matieres': typeof AuthenticatedMatieresRouteWithChildren
+  '/mentions-legales': typeof MentionsLegalesRoute
   '/reinitialiser-mot-de-passe': typeof ReinitialiserMotDePasseRoute
   '/accueil': typeof AuthenticatedAccueilRoute
   '/devoirs': typeof AuthenticatedDevoirsRoute
   '/ia': typeof AuthenticatedIaRoute
-  '/matieres': typeof AuthenticatedMatieresRouteWithChildren
+  '/memos': typeof AuthenticatedMemosRoute
   '/notes': typeof AuthenticatedNotesRoute
   '/outils': typeof AuthenticatedOutilsRoute
   '/parametres': typeof AuthenticatedParametresRoute
@@ -130,12 +184,19 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/acces': typeof AccesRoute
+  '/accord-parent': typeof AccordParentRoute
+  '/conditions': typeof ConditionsRoute
+  '/confidentialite': typeof ConfidentialiteRoute
   '/connexion': typeof ConnexionRoute
+  '/matieres': typeof MatieresRoute
+  '/mentions-legales': typeof MentionsLegalesRoute
   '/reinitialiser-mot-de-passe': typeof ReinitialiserMotDePasseRoute
   '/_authenticated/accueil': typeof AuthenticatedAccueilRoute
   '/_authenticated/devoirs': typeof AuthenticatedDevoirsRoute
   '/_authenticated/ia': typeof AuthenticatedIaRoute
   '/_authenticated/matieres': typeof AuthenticatedMatieresRouteWithChildren
+  '/_authenticated/memos': typeof AuthenticatedMemosRoute
   '/_authenticated/notes': typeof AuthenticatedNotesRoute
   '/_authenticated/outils': typeof AuthenticatedOutilsRoute
   '/_authenticated/parametres': typeof AuthenticatedParametresRoute
@@ -147,12 +208,18 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/acces'
+    | '/accord-parent'
+    | '/conditions'
+    | '/confidentialite'
     | '/connexion'
+    | '/matieres'
+    | '/mentions-legales'
     | '/reinitialiser-mot-de-passe'
     | '/accueil'
     | '/devoirs'
     | '/ia'
-    | '/matieres'
+    | '/memos'
     | '/notes'
     | '/outils'
     | '/parametres'
@@ -162,12 +229,18 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/acces'
+    | '/accord-parent'
+    | '/conditions'
+    | '/confidentialite'
     | '/connexion'
+    | '/matieres'
+    | '/mentions-legales'
     | '/reinitialiser-mot-de-passe'
     | '/accueil'
     | '/devoirs'
     | '/ia'
-    | '/matieres'
+    | '/memos'
     | '/notes'
     | '/outils'
     | '/parametres'
@@ -178,12 +251,19 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/acces'
+    | '/accord-parent'
+    | '/conditions'
+    | '/confidentialite'
     | '/connexion'
+    | '/matieres'
+    | '/mentions-legales'
     | '/reinitialiser-mot-de-passe'
     | '/_authenticated/accueil'
     | '/_authenticated/devoirs'
     | '/_authenticated/ia'
     | '/_authenticated/matieres'
+    | '/_authenticated/memos'
     | '/_authenticated/notes'
     | '/_authenticated/outils'
     | '/_authenticated/parametres'
@@ -195,7 +275,13 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AccesRoute: typeof AccesRoute
+  AccordParentRoute: typeof AccordParentRoute
+  ConditionsRoute: typeof ConditionsRoute
+  ConfidentialiteRoute: typeof ConfidentialiteRoute
   ConnexionRoute: typeof ConnexionRoute
+  MatieresRoute: typeof MatieresRoute
+  MentionsLegalesRoute: typeof MentionsLegalesRoute
   ReinitialiserMotDePasseRoute: typeof ReinitialiserMotDePasseRoute
 }
 
@@ -215,11 +301,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/acces': {
+      id: '/acces'
+      path: '/acces'
+      fullPath: '/acces'
+      preLoaderRoute: typeof AccesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accord-parent': {
+      id: '/accord-parent'
+      path: '/accord-parent'
+      fullPath: '/accord-parent'
+      preLoaderRoute: typeof AccordParentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/conditions': {
+      id: '/conditions'
+      path: '/conditions'
+      fullPath: '/conditions'
+      preLoaderRoute: typeof ConditionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/confidentialite': {
+      id: '/confidentialite'
+      path: '/confidentialite'
+      fullPath: '/confidentialite'
+      preLoaderRoute: typeof ConfidentialiteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/connexion': {
       id: '/connexion'
       path: '/connexion'
       fullPath: '/connexion'
       preLoaderRoute: typeof ConnexionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/matieres': {
+      id: '/matieres'
+      path: '/matieres'
+      fullPath: '/matieres'
+      preLoaderRoute: typeof MatieresRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mentions-legales': {
+      id: '/mentions-legales'
+      path: '/mentions-legales'
+      fullPath: '/mentions-legales'
+      preLoaderRoute: typeof MentionsLegalesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reinitialiser-mot-de-passe': {
@@ -255,6 +383,13 @@ declare module '@tanstack/react-router' {
       path: '/matieres'
       fullPath: '/matieres'
       preLoaderRoute: typeof AuthenticatedMatieresRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/memos': {
+      id: '/_authenticated/memos'
+      path: '/memos'
+      fullPath: '/memos'
+      preLoaderRoute: typeof AuthenticatedMemosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/notes': {
@@ -320,6 +455,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDevoirsRoute: typeof AuthenticatedDevoirsRoute
   AuthenticatedIaRoute: typeof AuthenticatedIaRoute
   AuthenticatedMatieresRoute: typeof AuthenticatedMatieresRouteWithChildren
+  AuthenticatedMemosRoute: typeof AuthenticatedMemosRoute
   AuthenticatedNotesRoute: typeof AuthenticatedNotesRoute
   AuthenticatedOutilsRoute: typeof AuthenticatedOutilsRoute
   AuthenticatedParametresRoute: typeof AuthenticatedParametresRoute
@@ -332,6 +468,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDevoirsRoute: AuthenticatedDevoirsRoute,
   AuthenticatedIaRoute: AuthenticatedIaRoute,
   AuthenticatedMatieresRoute: AuthenticatedMatieresRouteWithChildren,
+  AuthenticatedMemosRoute: AuthenticatedMemosRoute,
   AuthenticatedNotesRoute: AuthenticatedNotesRoute,
   AuthenticatedOutilsRoute: AuthenticatedOutilsRoute,
   AuthenticatedParametresRoute: AuthenticatedParametresRoute,
@@ -345,7 +482,13 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AccesRoute: AccesRoute,
+  AccordParentRoute: AccordParentRoute,
+  ConditionsRoute: ConditionsRoute,
+  ConfidentialiteRoute: ConfidentialiteRoute,
   ConnexionRoute: ConnexionRoute,
+  MatieresRoute: MatieresRoute,
+  MentionsLegalesRoute: MentionsLegalesRoute,
   ReinitialiserMotDePasseRoute: ReinitialiserMotDePasseRoute,
 }
 export const routeTree = rootRouteImport

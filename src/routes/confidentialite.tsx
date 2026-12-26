@@ -20,6 +20,8 @@ function Confidentialite() {
       <LegalSection title="2. Quelles données collectons-nous ?">
         <ul className={listClass}>
           <li><strong>Ton compte</strong> : adresse e-mail, prénom, mot de passe (stocké sous forme chiffrée, jamais lisible) ou identifiant Google si tu te connectes avec Google, et photo de profil si tu en ajoutes une.</li>
+          <li><strong>Ton âge</strong> : le mois et l’année de ta naissance (pas le jour).</li>
+          <li><strong>L’accord de ton parent</strong> (avant 15 ans) : son adresse e-mail, sa réponse, ses choix (assistant IA, abonnement) et la date de sa réponse.</li>
           <li><strong>Tes contenus</strong> : matières, notes, mémos, devoirs et fichiers que tu importes.</li>
           <li><strong>Ton usage de l’IA</strong> : tes questions, les réponses de l’assistant, les résumés, quiz et cartes générés, les images ou PDF que tu envoies, et le nombre de crédits utilisés chaque jour.</li>
           <li><strong>Ton abonnement</strong> (si tu passes à Premium) : statut, date de fin de période et identifiants client chez Stripe. Les données de carte bancaire sont saisies sur la page sécurisée de Stripe et ne sont jamais vues ni stockées par Maelio.</li>
@@ -32,6 +34,7 @@ function Confidentialite() {
         <ul className={listClass}>
           <li>Créer ton compte, fournir le service (matières, notes, IA, révisions) et gérer ton abonnement : <em>exécution du contrat</em>.</li>
           <li>Limiter l’usage quotidien de l’IA (crédits), sécuriser le service et prévenir les abus : <em>intérêt légitime</em>.</li>
+          <li>Vérifier ton âge et demander l’accord d’un parent avant 15 ans : <em>obligation légale</em>.</li>
           <li>Répondre à tes demandes et respecter nos obligations légales : <em>obligation légale</em> et <em>intérêt légitime</em>.</li>
         </ul>
         <p>Maelio ne vend pas tes données, ne les utilise pas à des fins publicitaires et ne prend aucune décision automatisée ayant un effet juridique sur toi.</p>
@@ -47,6 +50,7 @@ function Confidentialite() {
           <li><strong>Supabase</strong> : comptes, base de données et fichiers (serveurs en France).</li>
           <li><strong>Netlify</strong> : hébergement du site et exécution des fonctions serveur (États-Unis).</li>
           <li><strong>Cloudflare</strong> : fonctions d’IA (entreprise américaine, traitement possible hors de l’Union européenne).</li>
+          <li><strong>Brevo</strong> : envoi des e-mails, dont la demande d’accord au parent (entreprise française).</li>
           <li><strong>Google</strong> : connexion avec Google, uniquement si tu la choisis (États-Unis).</li>
           <li><strong>Stripe</strong> : paiement de l’abonnement Premium, uniquement si tu y souscris.</li>
         </ul>
@@ -54,7 +58,7 @@ function Confidentialite() {
       </LegalSection>
 
       <LegalSection title="6. Combien de temps sont-elles conservées ?">
-        <p>Tes données sont conservées tant que ton compte existe. Quand tu supprimes ton compte (Paramètres, « Supprimer mon compte »), tes données (profil, abonnement, matières, notes, mémos, devoirs, fichiers, conversations et résultats d’IA) sont supprimées. Les journaux techniques de l’hébergeur sont conservés pour une durée limitée, fixée par celui-ci.</p>
+        <p>Une inscription qui attend l’accord d’un parent est effacée après 7 jours sans réponse. Tes données sont conservées tant que ton compte existe. Quand tu supprimes ton compte (Paramètres, « Supprimer mon compte »), tes données (profil, abonnement, matières, notes, mémos, devoirs, fichiers, conversations et résultats d’IA) sont supprimées. Les journaux techniques de l’hébergeur sont conservés pour une durée limitée, fixée par celui-ci.</p>
       </LegalSection>
 
       <LegalSection title="7. Tes droits">
@@ -69,7 +73,8 @@ function Confidentialite() {
       </LegalSection>
 
       <LegalSection title="8. Mineurs">
-        <p>Maelio s’adresse aux élèves et aux étudiants. En France, un mineur de moins de 15 ans ne peut s’inscrire à un service en ligne qu’avec l’accord de l’un de ses parents ou de son représentant légal. En créant un compte, tu confirmes avoir au moins 15 ans ou avoir cet accord.</p>
+        <p>Maelio s’adresse aux élèves et aux étudiants, à partir de 11 ans. Avant 15 ans, tu ne peux utiliser Maelio qu’avec l’accord d’un parent ou de ton représentant légal.</p>
+        <p>Nous lui envoyons un e-mail avec un lien personnel, valable 7 jours. Tant qu’il n’a pas accepté, ton compte reste bloqué. Il choisit séparément s’il autorise l’assistant IA et l’abonnement Premium. Avec ce même lien, il peut ensuite changer ses choix ou retirer son accord, ce qui supprime le compte et ses données.</p>
       </LegalSection>
 
       <LegalSection title="9. Cookies et stockage local">
