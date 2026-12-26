@@ -10,7 +10,7 @@ import {
 } from '@/lib/accessibility';
 
 const OPTIONS: { key: Exclude<keyof A11ySettings, 'textSize' | 'theme'>; label: string; hint: string }[] = [
-  { key: 'readableFont', label: 'Police facile à lire', hint: 'Lettres bien distinctes (Verdana ou équivalent).' },
+  { key: 'readableFont', label: 'Police facile à lire', hint: 'Police Lexend, conçue pour faciliter la lecture.' },
   { key: 'spacing', label: 'Espacement plus large', hint: 'Plus de place entre les lettres, les mots et les lignes.' },
   { key: 'cream', label: 'Fond crème', hint: 'Remplace le blanc pur, moins éblouissant.' },
   { key: 'narrow', label: 'Lignes courtes', hint: 'Le texte ne court plus d’un bord à l’autre de l’écran.' },

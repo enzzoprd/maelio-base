@@ -55,7 +55,7 @@ export function toggleDyslexia(s: A11ySettings): A11ySettings {
   return dyslexiaActive(s) ? { ...DEFAULT_SETTINGS, theme: s.theme } : { ...DYSLEXIA_PRESET, theme: s.theme };
 }
 
-export const READABLE_FONT_STACK = 'Verdana, "Trebuchet MS", "Atkinson Hyperlegible", "Segoe UI", Tahoma, sans-serif';
+export const READABLE_FONT_STACK = 'Lexend, Verdana, "Trebuchet MS", "Atkinson Hyperlegible", "Segoe UI", Tahoma, sans-serif';
 
 /** Feuille de style correspondant aux réglages (les attributs sont posés sur <html>). */
 export const ACCESSIBILITY_CSS = `

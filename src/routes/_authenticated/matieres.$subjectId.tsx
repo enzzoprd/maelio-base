@@ -15,6 +15,7 @@ import { QuickAdd } from '@/components/maelio/quick-add';
 import { pageHead } from '@/lib/maelio';
 import { COLORS } from '@/lib/course-format';
 import { SUBJECT_COLORS, SUBJECT_COLOR_HEX, reorder } from '@/lib/subject-colors';
+import { SubjectIcon } from '@/components/maelio/subject-icon';
 import { COURSE_COLUMNS, MAX_CONTENT, MAX_TITLE, coursePagesQuery, type CoursePage } from '@/lib/course-pages';
 import { createCourseAutosave } from '@/lib/course-autosave';
 import type { SaveState } from '@/lib/note-autosave';
@@ -233,7 +234,10 @@ function SubjectDetailPage() {
       <div className="page-intro">
         <div>
           <div className="eyebrow">{tr('MON ESPACE MAELIO')}</div>
-          <h1>{subject?.name ?? tr('Matière')}</h1>
+          <div className="flex items-center gap-3">
+            {subject && <SubjectIcon name={subject.name} icon={subject.icon} color={subject.color}/>}
+            <h1>{subject?.name ?? tr('Matière')}</h1>
+          </div>
           <p className="intro-sub">{tr('Ton cours, tes fichiers, tes notes et tes devoirs au même endroit.')}</p>
           <div className="mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-label={tr('Couleur de la matière')}>
             {SUBJECT_COLORS.map(c => (
