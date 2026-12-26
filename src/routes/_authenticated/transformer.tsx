@@ -17,6 +17,7 @@ import { creditLimitQuery } from '@/lib/plan';
 import { prepareAttachment, type Attachment } from '@/lib/attachment';
 import { transformContent } from '@/lib/transform.functions';
 import { KIND_LABEL, asCards, asQuiz, asSummary, creationsQuery, deleteCreation, type Creation, type CreationKind, type Flashcard, type QuizQuestion } from '@/lib/creations';
+import { humanError } from '@/lib/human-error';
 
 export const Route = createFileRoute('/_authenticated/transformer')({
   head: () => pageHead('Révisions', 'Transforme un cours en résumé, quiz ou cartes de révision.'),
@@ -70,7 +71,7 @@ function TransformerPage() {
     setPreparing(true);
     setError(null);
     try { setAttachment(await prepareAttachment(file)); }
-    catch (e) { setAttachment(null); setError(e instanceof Error ? e.message : 'Impossible de joindre ce fichier.'); }
+    catch (e) { setAttachment(null); setError(humanError(e, 'Impossible de joindre ce fichier.')); }
     finally { setPreparing(false); }
   }
 
@@ -92,7 +93,7 @@ function TransformerPage() {
       if (result.id) void queryClient.invalidateQueries({ queryKey: ['ai-creations', user.id] });
       else toast.error('Le résultat n’a pas pu être enregistré dans ta liste : garde cette page ouverte.');
     } catch (e) {
-      setError(e instanceof Error && e.message ? e.message : 'La génération a échoué. Réessaie.');
+      setError(humanError(e, 'La génération a échoué. Réessaie.'));
       void queryClient.invalidateQueries({ queryKey: ['ai-credits', user.id] });
     } finally {
       setBusy(false);

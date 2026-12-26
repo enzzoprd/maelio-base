@@ -15,6 +15,7 @@ import { DAILY_FREE_CREDITS } from '@/lib/credits';
 import { creditsQuery } from '@/lib/credits-query';
 import { creditLimitQuery } from '@/lib/plan';
 import { scanDocument } from '@/lib/scanner.functions';
+import { humanError } from '@/lib/human-error';
 
 export const Route = createFileRoute('/_authenticated/scanner')({
   head: () => pageHead('Scanner', 'Photographie un document et récupère son texte.'),
@@ -84,7 +85,7 @@ function ScannerPage() {
       queryClient.setQueryData(['ai-credits', user.id, 'ai'], result.remaining);
       if (!result.text.trim()) toast.info('Aucun texte lisible détecté sur cette image.');
     } catch (e) {
-      setError(e instanceof Error && e.message ? e.message : 'Le scan a échoué. Réessaie.');
+      setError(humanError(e, 'Le scan a échoué. Réessaie.'));
       void queryClient.invalidateQueries({ queryKey: ['ai-credits', user.id] });
     } finally {
       setBusy(false);

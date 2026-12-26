@@ -5,6 +5,7 @@ import { Brand } from '@/components/maelio/visuals';
 import { LegalLinks } from '@/components/maelio/legal-layout';
 import { acceptAsParent, deleteAsParent, readParentRequest } from '@/lib/access.functions';
 import { CONSENT_AGE } from '@/lib/age';
+import { humanError } from '@/lib/human-error';
 
 export const Route = createFileRoute('/accord-parent')({
   head: () => ({
@@ -18,8 +19,12 @@ export const Route = createFileRoute('/accord-parent')({
   component: ParentPage,
 });
 
+/** La page s'adresse à un parent : on le vouvoie. */
+const parentError = (e: unknown) => {
+  const text = humanError(e, 'Une erreur est survenue. Réessayez.');
+  return /^(Connexion internet|Vérifie ce)/.test(text) ? 'La demande n’a pas pu être envoyée. Vérifiez votre connexion, puis réessayez.' : text;
+};
 type View = Awaited<ReturnType<typeof readParentRequest>>;
-const message = (e: unknown) => (e instanceof Error && e.message ? e.message : 'Une erreur est survenue. Réessayez.');
 
 function Check({ id, checked, onChange, children }: { id: string; checked: boolean; onChange: (v: boolean) => void; children: ReactNode }) {
   return (
@@ -48,7 +53,7 @@ function ParentPage() {
       const next = await readParentRequest({ data: { token: value } });
       setView(next);
       if ('ai' in next) { setAi(next.ai); setPremium(next.premium); }
-    } catch (e) { setError(message(e)); }
+    } catch (e) { setError(parentError(e)); }
   }
   useEffect(() => { const value = window.location.hash.slice(1); setToken(value); void load(value); }, []);
 
@@ -56,11 +61,11 @@ function ParentPage() {
     e.preventDefault();
     if (!isParent) { setError('Cochez la case qui confirme que vous êtes titulaire de l’autorité parentale.'); return; }
     setBusy(true); setError(null); setDone(null);
-    try { await acceptAsParent({ data: { token, isParent: true, ai, premium } }); await load(token); setDone('saved'); } catch (e2) { setError(message(e2)); } finally { setBusy(false); }
+    try { await acceptAsParent({ data: { token, isParent: true, ai, premium } }); await load(token); setDone('saved'); } catch (e2) { setError(parentError(e2)); } finally { setBusy(false); }
   }
   async function remove() {
     setBusy(true); setError(null);
-    try { await deleteAsParent({ data: { token } }); setDone('deleted'); } catch (e) { setError(message(e)); } finally { setBusy(false); }
+    try { await deleteAsParent({ data: { token } }); setDone('deleted'); } catch (e) { setError(parentError(e)); } finally { setBusy(false); }
   }
 
   const alert = error && <p role="alert" className="rounded-md bg-destructive/10 p-3 text-destructive">{error}</p>;

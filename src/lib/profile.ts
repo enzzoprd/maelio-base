@@ -18,7 +18,10 @@ export const profileQuery = (userId: string) =>
 
 /** Accepts only same-origin relative paths to avoid open redirects. */
 export function safeRedirect(value: unknown): string {
-  if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//')) return '/accueil';
+  // « /\\site » et les caractères invisibles sont lus par les navigateurs comme « //site » : on les refuse aussi.
+  // eslint-disable-next-line no-control-regex
+  if (typeof value !== 'string' || !value.startsWith('/') || /^\/[/\\]|[\u0000-\u001f\\]/.test(value)) return '/accueil';
+  if (/^\/(acces|connexion)(?:[/?#]|$)/.test(value)) return '/accueil';
   return value;
 }
 

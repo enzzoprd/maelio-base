@@ -17,6 +17,7 @@ import { creditLimitQuery } from '@/lib/plan';
 import { askAssistant } from '@/lib/ia.functions';
 import { prepareAttachment, type Attachment } from '@/lib/attachment';
 import { conversationsQuery, deleteConversation, messagesQuery, type Conversation, type StoredMessage } from '@/lib/ia-history';
+import { humanError } from '@/lib/human-error';
 
 export const Route = createFileRoute('/_authenticated/ia')({
   head: () => pageHead('IA', 'Pose tes questions de cours à l’assistant de révision.'),
@@ -85,7 +86,7 @@ function IaPage() {
     setPreparing(true);
     setError(null);
     try { setAttachment(await prepareAttachment(file)); }
-    catch (e) { setAttachment(null); setError(e instanceof Error ? e.message : 'Impossible de joindre ce fichier.'); }
+    catch (e) { setAttachment(null); setError(humanError(e, 'Impossible de joindre ce fichier.')); }
     finally { setPreparing(false); }
   }
 
@@ -120,7 +121,7 @@ function IaPage() {
     } catch (e) {
       setInput(typed);
       setAttachment(sentAttachment);
-      setError(e instanceof Error && e.message ? e.message : 'L’assistant n’a pas pu répondre. Réessaie.');
+      setError(humanError(e, 'L’assistant n’a pas pu répondre. Réessaie.'));
       void queryClient.invalidateQueries({ queryKey: ['ai-credits', user.id] });
     } finally {
       setPending(null);

@@ -14,6 +14,7 @@ import { deleteMyAccount } from '@/lib/account.functions';
 import { ageGroup, CONSENT_AGE, isBirthMonth, MIN_AGE } from '@/lib/age';
 import { pageHead } from '@/lib/maelio';
 import { safeRedirect } from '@/lib/profile';
+import { humanError } from '@/lib/human-error';
 
 export const Route = createFileRoute('/acces')({
   ssr: false,
@@ -31,7 +32,6 @@ export const Route = createFileRoute('/acces')({
   pendingComponent: PageSkeleton,
 });
 
-const message = (e: unknown) => (e instanceof Error && e.message ? e.message : 'Une erreur est survenue. Réessaie.');
 
 function AccessPage() {
   const { user } = Route.useRouteContext();
@@ -53,7 +53,7 @@ function AccessPage() {
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['access', user.id] });
   async function run(action: () => Promise<unknown>, done?: string) {
     setBusy(true); setError(null); setNotice(null);
-    try { await action(); if (done) setNotice(done); } catch (e) { setError(message(e)); } finally { await refresh(); setBusy(false); }
+    try { await action(); if (done) setNotice(done); } catch (e) { setError(humanError(e)); } finally { await refresh(); setBusy(false); }
   }
 
   useEffect(() => { if (access && isActive(access)) navigate({ href: target, replace: true }); }, [access, navigate, target]);
@@ -78,7 +78,7 @@ function AccessPage() {
   async function removeAccount() {
     setBusy(true); setError(null);
     try { await deleteMyAccount(); await supabase.auth.signOut(); navigate({ to: '/', replace: true }); }
-    catch (e) { setError(message(e)); setBusy(false); }
+    catch (e) { setError(humanError(e)); setBusy(false); }
   }
 
   const deleteBlock = confirmDelete ? (

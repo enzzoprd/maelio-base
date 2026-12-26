@@ -11,6 +11,8 @@ const db = supabaseAdmin as unknown as SupabaseClient;
 export const LINK_DAYS = 7;
 export const MAX_EMAILS = 3;
 export const RESEND_MINUTES = 10;
+/** Demandes en attente possibles pour une même adresse de parent : empêche de la bombarder depuis plusieurs comptes. */
+export const MAX_PENDING_PER_PARENT = 5;
 
 export type FullRow = AccessRow & { user_id: string; token_hash: string | null; parent_decided_at: string | null };
 
@@ -21,7 +23,10 @@ const parentLink = (token: string) => `${siteUrl()}/accord-parent#${token}`;
 
 async function readRow(userId: string): Promise<FullRow | null> {
   const { data, error } = await db.from('account_access').select('*').eq('user_id', userId).maybeSingle();
-  if (error) throw new Error(error.message);
+  if (error) {
+    console.error('[acces] lecture impossible', error.message);
+    throw new Error('Ton compte n’a pas pu être vérifié. Réessaie plus tard.');
+  }
   return (data ?? null) as FullRow | null;
 }
 
@@ -29,11 +34,7 @@ const isAutonomous = (row: FullRow) => ageGroup(row.birth_month.slice(0, 7)) ===
 
 /** Refuse l'action si le compte n'est pas actif, ou si le parent n'a pas autorisé cette fonction. */
 export async function assertAccess(userId: string, feature?: 'ai' | 'premium'): Promise<void> {
-  let row: FullRow | null;
-  try { row = await readRow(userId); } catch (error) {
-    console.error('[acces] lecture impossible', error instanceof Error ? error.message : 'erreur inconnue');
-    throw new Error('Ton compte n’a pas pu être vérifié. Réessaie plus tard.');
-  }
+  const row = await readRow(userId);
   if (!row || !isActive(row)) throw new Error('Ton compte n’est pas encore activé. Recharge la page pour voir ce qu’il manque.');
   if (!feature || isAutonomous(row)) return;
   if (feature === 'ai' && !row.ai_allowed) throw new Error('Ton parent n’a pas autorisé l’assistant IA. Il peut changer ce choix avec le lien reçu par e-mail.');
@@ -58,6 +59,9 @@ async function askParent(userId: string, parentEmail: string): Promise<void> {
   if (!row || row.status !== 'pending') throw new Error('Aucune demande en attente.');
   if (row.emails_sent >= MAX_EMAILS) throw new Error('Tu as déjà envoyé 3 demandes. Demande à ton parent de regarder aussi dans ses courriers indésirables.');
   if (row.last_email_at && Date.now() - new Date(row.last_email_at).getTime() < RESEND_MINUTES * 60_000) throw new Error(`Attends ${RESEND_MINUTES} minutes avant de renvoyer une demande.`);
+  const { count, error: countError } = await db.from('account_access').select('user_id', { count: 'exact', head: true }).eq('parent_email', parentEmail).eq('status', 'pending').neq('user_id', userId);
+  if (countError) throw new Error('La demande n’a pas pu être envoyée. Réessaie.');
+  if ((count ?? 0) >= MAX_PENDING_PER_PARENT) throw new Error('Cette adresse a déjà reçu trop de demandes. Réessaie dans quelques jours.');
   // La condition sur emails_sent empêche deux envois simultanés de dépasser la limite.
   const { data, error } = await db.from('account_access')
     .update({

@@ -2,4 +2,9 @@ User-agent: *
 Allow: /
 Disallow: /.netlify/
 
+# Robot de recherche de ChatGPT : l'autoriser permet à Maelio d'apparaître dans ses réponses.
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /.netlify/
+
 Sitemap: https://maelio.netlify.app/sitemap.xml

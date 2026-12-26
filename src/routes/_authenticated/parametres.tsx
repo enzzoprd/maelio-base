@@ -16,6 +16,7 @@ import { useAvatarUrl } from '@/lib/workspace';
 import { Camera, Download, Trash2, UserRound } from 'lucide-react';
 import { deleteMyAccount } from '@/lib/account.functions';
 import { exportMyData } from '@/lib/account-export.functions';
+import { humanError } from '@/lib/human-error';
 
 export const Route = createFileRoute('/_authenticated/parametres')({ head: () => pageHead('Paramètres', 'Ton compte et tes préférences.'), component: SettingsPage, pendingComponent: PageSkeleton });
 
@@ -113,7 +114,7 @@ function SettingsPage() {
       await supabase.auth.signOut();
       navigate({ to: '/', replace: true });
     } catch (e) {
-      toast.error(e instanceof Error && e.message ? e.message : 'La suppression a échoué. Réessaie plus tard.');
+      toast.error(humanError(e, 'La suppression a échoué. Réessaie plus tard.'));
       setBusy(null);
     }
   }
