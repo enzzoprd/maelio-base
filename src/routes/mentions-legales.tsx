@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { LegalPage, LegalSection, listClass } from '@/components/maelio/legal-layout';
-import { LEGAL_UPDATED, MISSING, PUBLISHER, publisherComplete, show } from '@/lib/legal';
+import { LEGAL_UPDATED, MISSING, PUBLISHER, SELLER, legalComplete, show } from '@/lib/legal';
 
 export const Route = createFileRoute('/mentions-legales')({
   head: () => ({ meta: [{ title: 'Mentions légales — Maelio' }, { name: 'description', content: 'Éditeur, hébergement et informations légales de Maelio.' }] }),
@@ -10,9 +10,9 @@ export const Route = createFileRoute('/mentions-legales')({
 function MentionsLegales() {
   return (
     <LegalPage title="Mentions légales" updated={LEGAL_UPDATED}>
-      {!publisherComplete() && (
+      {!legalComplete() && (
         <p role="note" className="rounded-md border border-amber-500/50 bg-amber-500/10 p-3">
-          Certaines informations de l’éditeur ne sont pas encore renseignées (« {MISSING} »). Elles se complètent dans le fichier <code>src/lib/legal.ts</code>.
+          Certaines informations ne sont pas encore renseignées (« {MISSING} »).
         </p>
       )}
 
@@ -22,14 +22,26 @@ function MentionsLegales() {
           <li>Statut : {show(PUBLISHER.status)}</li>
           <li>Adresse : {show(PUBLISHER.address)}</li>
           <li>Contact : {show(PUBLISHER.email)}</li>
-          <li>TVA : {show(PUBLISHER.vat)}</li>
+          <li>Téléphone : {show(PUBLISHER.phone)}</li>
           <li>Directeur de la publication : {show(PUBLISHER.name)}</li>
+        </ul>
+      </LegalSection>
+
+      <LegalSection title="Vendeur de l’abonnement Premium">
+        <p>L’abonnement Maelio Premium est vendu et encaissé par :</p>
+        <ul className={listClass}>
+          <li>Nom : {show(SELLER.name)}</li>
+          <li>Immatriculation : {show(SELLER.registration)}</li>
+          <li>Adresse : {show(SELLER.address)}</li>
+          <li>Contact : {show(SELLER.email)}</li>
+          <li>Téléphone : {show(SELLER.phone)}</li>
+          <li>TVA : {show(SELLER.vat)}</li>
         </ul>
       </LegalSection>
 
       <LegalSection title="Hébergement et prestataires techniques">
         <ul className={listClass}>
-          <li><strong>Site web et fonctions serveur</strong> : Netlify, Inc., 512 2nd Street, Suite 200, San Francisco, CA 94107, États-Unis (netlify.com).</li>
+          <li><strong>Site web et fonctions serveur</strong> : Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, États-Unis, téléphone : +1 415 691 1573 (netlify.com).</li>
           <li><strong>Comptes, base de données et fichiers</strong> : Supabase (serveurs situés en France, région de Paris) (supabase.com).</li>
           <li><strong>Fonctions d’intelligence artificielle</strong> (assistant, scanner, révisions) : Cloudflare, Inc., via le service Workers AI (cloudflare.com).</li>
           <li><strong>Connexion avec Google</strong> (facultative) : Google.</li>
