@@ -1142,4 +1142,12 @@ export const en: Record<string, string> = {
   "R ≈ 8,314 J·K⁻¹·mol⁻¹": "R ≈ 8.314 J·K⁻¹·mol⁻¹",
   "Vm ≈ 24 L/mol (20 °C, 1 atm)\nVm ≈ 22,4 L/mol (0 °C, 1 atm)": "Vm ≈ 24 L/mol (20 °C, 1 atm)\nVm ≈ 22.4 L/mol (0 °C, 1 atm)",
   "ρ = 1,00 kg/L = 1000 kg/m³": "ρ = 1.00 kg/L = 1000 kg/m³",
+  "Affichage des devoirs": "Homework view",
+  "Liste": "List",
+  "Calendrier": "Calendar",
+  "Mois précédent": "Previous month",
+  "Mois suivant": "Next month",
+  "{0}, {1} à faire": "{0}, {1} to do",
+  "Devoirs du {0}": "Homework for {0}",
+  "Aucun devoir ce jour-là.": "No homework on this day.",
 };
