@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { queryOptions } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { StudentProfile } from '@/lib/maelio';
@@ -27,13 +28,13 @@ export function safeRedirect(value: unknown): string {
 
 export function frenchAuthError(message: string): string {
   const m = message.toLowerCase();
-  if (m.includes('invalid login')) return 'E-mail ou mot de passe incorrect.';
-  if (m.includes('email not confirmed')) return 'Confirme d’abord ton adresse e-mail grâce au lien reçu.';
-  if (m.includes('already registered') || m.includes('already been registered')) return 'Un compte existe déjà avec cette adresse.';
-  if (m.includes('pwned') || m.includes('compromised') || m.includes('weak')) return 'Ce mot de passe est trop faible ou a déjà fuité ailleurs. Choisis-en un autre.';
-  if (m.includes('at least')) return 'Le mot de passe doit contenir au moins 8 caractères.';
-  if (m.includes('rate limit') || m.includes('too many')) return 'Trop de tentatives. Patiente quelques minutes puis réessaie.';
-  if (m.includes('current password') || m.includes('reauthentication')) return 'Le mot de passe actuel est incorrect.';
-  if (m.includes('same') && m.includes('password')) return 'Le nouveau mot de passe doit être différent de l’ancien.';
-  return 'Une erreur est survenue. Vérifie ta connexion puis réessaie.';
+  if (m.includes('invalid login')) return tr('E-mail ou mot de passe incorrect.');
+  if (m.includes('email not confirmed')) return tr('Confirme d’abord ton adresse e-mail grâce au lien reçu.');
+  if (m.includes('already registered') || m.includes('already been registered')) return tr('Un compte existe déjà avec cette adresse.');
+  if (m.includes('pwned') || m.includes('compromised') || m.includes('weak')) return tr('Ce mot de passe est trop faible ou a déjà fuité ailleurs. Choisis-en un autre.');
+  if (m.includes('at least')) return tr('Le mot de passe doit contenir au moins 8 caractères.');
+  if (m.includes('rate limit') || m.includes('too many')) return tr('Trop de tentatives. Patiente quelques minutes puis réessaie.');
+  if (m.includes('current password') || m.includes('reauthentication')) return tr('Le mot de passe actuel est incorrect.');
+  if (m.includes('same') && m.includes('password')) return tr('Le nouveau mot de passe doit être différent de l’ancien.');
+  return tr('Une erreur est survenue. Vérifie ta connexion puis réessaie.');
 }

@@ -137,5 +137,6 @@
   .mobile-nav .active { color: var(--primary); } .mobile-nav svg { width: 20px; height: 20px; }
   .feature-empty { min-height: 350px; } .skeleton-columns { grid-template-columns: 1fr; }
 }
+@media (max-width: 359px) { .topbar { padding: 0 10px; gap: 2px; } .top-actions { gap: 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 .collapsed .brand-name { display: none; }

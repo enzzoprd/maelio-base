@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -18,7 +19,7 @@ import { scanDocument } from '@/lib/scanner.functions';
 import { humanError } from '@/lib/human-error';
 
 export const Route = createFileRoute('/_authenticated/scanner')({
-  head: () => pageHead('Scanner', 'Photographie un document et récupère son texte.'),
+  head: () => pageHead(tr('Scanner'), tr('Photographie un document et récupère son texte.')),
   component: ScannerPage,
   pendingComponent: PageSkeleton,
 });
@@ -63,7 +64,7 @@ function ScannerPage() {
 
   function pick(next: File | undefined) {
     if (!next) return;
-    if (!next.type.startsWith('image/')) { setError('Choisis une image (photo ou capture d’écran).'); return; }
+    if (!next.type.startsWith('image/')) { setError(tr('Choisis une image (photo ou capture d’écran).')); return; }
     setFile(next);
     setPreview(URL.createObjectURL(next));
     setText('');
@@ -83,9 +84,9 @@ function ScannerPage() {
       setText(result.text);
       setScanned(true);
       queryClient.setQueryData(['ai-credits', user.id, 'ai'], result.remaining);
-      if (!result.text.trim()) toast.info('Aucun texte lisible détecté sur cette image.');
+      if (!result.text.trim()) toast.info(tr('Aucun texte lisible détecté sur cette image.'));
     } catch (e) {
-      setError(humanError(e, 'Le scan a échoué. Réessaie.'));
+      setError(humanError(e, tr('Le scan a échoué. Réessaie.')));
       void queryClient.invalidateQueries({ queryKey: ['ai-credits', user.id] });
     } finally {
       setBusy(false);
@@ -100,15 +101,15 @@ function ScannerPage() {
     const title = noteTitle.trim() || firstLine || 'Scan';
     const { error: insertError } = await supabase.from('notes').insert({ user_id: user.id, title, content, subject_id: subjectId || null });
     setSaving(false);
-    if (insertError) { toast.error('Impossible d’enregistrer la note. Réessaie.'); return; }
+    if (insertError) { toast.error(tr('Impossible d’enregistrer la note. Réessaie.')); return; }
     setSavedNote(true);
-    toast.success('Note enregistrée.');
+    toast.success(tr('Note enregistrée.'));
     void queryClient.invalidateQueries({ queryKey: ['notes'] });
   }
 
   async function copyText() {
-    try { await navigator.clipboard.writeText(text); toast.success('Texte copié.'); }
-    catch { toast.error('Copie impossible : sélectionne le texte et copie-le à la main.'); }
+    try { await navigator.clipboard.writeText(text); toast.success(tr('Texte copié.')); }
+    catch { toast.error(tr('Copie impossible : sélectionne le texte et copie-le à la main.')); }
   }
 
   const noCredits = credits !== undefined && credits <= 0;
@@ -117,49 +118,49 @@ function ScannerPage() {
     <div className="page">
       <div className="page-intro">
         <div>
-          <div className="eyebrow">MON ESPACE MAELIO</div>
-          <h1>Scanner</h1>
-          <p className="intro-sub">Photographie un document et récupère son texte.</p>
+          <div className="eyebrow">{tr('MON ESPACE MAELIO')}</div>
+          <h1>{tr('Scanner')}</h1>
+          <p className="intro-sub">{tr('Photographie un document et récupère son texte.')}</p>
         </div>
         <p className="text-sm text-muted-foreground" role="status">
-          {credits === undefined ? 'Crédits IA du jour…' : `Crédits IA du jour : ${credits} / ${creditMax} (partagés avec l’assistant)`}
+          {credits === undefined ? tr('Crédits IA du jour…') : tr('Crédits IA du jour : {0} / {1} (partagés avec l’assistant)', credits, creditMax)}
         </p>
       </div>
 
       <div className="space-y-4">
-        <input ref={fileInput} type="file" accept="image/*" capture="environment" className="sr-only" aria-label="Prendre une photo ou choisir une image" onChange={e => { pick(e.target.files?.[0]); e.target.value = ''; }}/>
+        <input ref={fileInput} type="file" accept="image/*" capture="environment" className="sr-only" aria-label={tr('Prendre une photo ou choisir une image')} onChange={e => { pick(e.target.files?.[0]); e.target.value = ''; }}/>
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant={file ? 'outline' : 'default'} onClick={() => fileInput.current?.click()} disabled={busy}>
-            <Camera/>{file ? 'Changer d’image' : 'Prendre une photo ou choisir une image'}
+            <Camera/>{file ? tr('Changer d’image') : tr('Prendre une photo ou choisir une image')}
           </Button>
-          {file && <Button type="button" onClick={() => void extract()} disabled={busy || noCredits}><ScanText/>{busy ? 'Lecture en cours…' : 'Extraire le texte (1 crédit)'}</Button>}
+          {file && <Button type="button" onClick={() => void extract()} disabled={busy || noCredits}><ScanText/>{busy ? tr('Lecture en cours…') : tr('Extraire le texte (1 crédit)')}</Button>}
         </div>
-        {noCredits && <p className="text-sm text-muted-foreground" role="status">Tu as utilisé tous tes crédits du jour. Ils reviennent demain.</p>}
+        {noCredits && <p className="text-sm text-muted-foreground" role="status">{tr('Tu as utilisé tous tes crédits du jour. Ils reviennent demain.')}</p>}
         {error && <p role="alert" className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
 
-        {preview && <img src={preview} alt="Aperçu du document à scanner" className="max-h-72 rounded-md border object-contain"/>}
-        {!file && <p className="text-sm text-muted-foreground">L’image est envoyée à Cloudflare pour être lue, puis n’est pas conservée par Maelio.</p>}
+        {preview && <img src={preview} alt={tr('Aperçu du document à scanner')} className="max-h-72 rounded-md border object-contain"/>}
+        {!file && <p className="text-sm text-muted-foreground">{tr('L’image est envoyée à Cloudflare pour être lue, puis n’est pas conservée par Maelio.')}</p>}
 
         {scanned && (
-          <section className="space-y-3 rounded-lg border bg-card p-4" aria-label="Texte extrait">
-            <Label htmlFor="scan-text">Texte extrait (tu peux le corriger)</Label>
+          <section className="space-y-3 rounded-lg border bg-card p-4" aria-label={tr('Texte extrait')}>
+            <Label htmlFor="scan-text">{tr('Texte extrait (tu peux le corriger)')}</Label>
             <Textarea id="scan-text" value={text} onChange={e => { setText(e.target.value); setSavedNote(false); }} rows={10}/>
             {text.trim() && (
               <div className="space-y-3">
-                <div className="space-y-1.5"><Label htmlFor="scan-title">Titre de la note (facultatif)</Label><Input id="scan-title" value={noteTitle} onChange={e => setNoteTitle(e.target.value)} maxLength={120}/></div>
+                <div className="space-y-1.5"><Label htmlFor="scan-title">{tr('Titre de la note (facultatif)')}</Label><Input id="scan-title" value={noteTitle} onChange={e => setNoteTitle(e.target.value)} maxLength={120}/></div>
                 {subjects.length > 0 && (
                   <div className="space-y-1.5">
-                    <Label htmlFor="scan-subject">Matière (facultatif)</Label>
+                    <Label htmlFor="scan-subject">{tr('Matière (facultatif)')}</Label>
                     <select id="scan-subject" value={subjectId} onChange={e => setSubjectId(e.target.value)} className="h-11 w-full rounded-md border bg-background px-3 text-sm">
-                      <option value="">Aucune matière</option>
+                      <option value="">{tr('Aucune matière')}</option>
                       {subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
                     </select>
                   </div>
                 )}
                 <div className="flex flex-wrap gap-2">
-                  <Button type="button" onClick={() => void saveAsNote()} disabled={saving || savedNote}>{savedNote ? 'Note enregistrée' : saving ? 'Enregistrement…' : 'Enregistrer comme note'}</Button>
-                  <Button type="button" variant="outline" onClick={() => void copyText()}>Copier le texte</Button>
-                  {savedNote && <Button variant="link" asChild><Link to="/notes">Voir mes notes</Link></Button>}
+                  <Button type="button" onClick={() => void saveAsNote()} disabled={saving || savedNote}>{savedNote ? tr('Note enregistrée') : saving ? tr('Enregistrement…') : tr('Enregistrer comme note')}</Button>
+                  <Button type="button" variant="outline" onClick={() => void copyText()}>{tr('Copier le texte')}</Button>
+                  {savedNote && <Button variant="link" asChild><Link to="/notes">{tr('Voir mes notes')}</Link></Button>}
                 </div>
               </div>
             )}

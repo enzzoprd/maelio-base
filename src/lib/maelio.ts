@@ -1,7 +1,8 @@
+import { tr } from '@/lib/i18n';
 export type StudentProfile = { firstName: string | null; avatarUrl: string | null; onboardedAt: string | null };
 export const initialProfile: StudentProfile = { firstName: null, avatarUrl: null, onboardedAt: null };
 export function accountLabel(profile: StudentProfile) {
-  return profile.firstName?.trim() || 'Mon profil';
+  return profile.firstName?.trim() || tr('Mon profil');
 }
 export const emptyWorkspace = { subjects: [], files: [], notes: [], homework: [] };
 export const sections = [

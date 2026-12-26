@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { useState, type FormEvent } from 'react';
 import { createFileRoute, Link, Outlet, useChildMatches } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -13,7 +14,7 @@ import { FolderArt, PageSkeleton } from '@/components/maelio/visuals';
 import { pageHead } from '@/lib/maelio';
 import { subjectsQuery, type Subject } from '@/lib/workspace';
 
-export const Route = createFileRoute('/_authenticated/matieres')({ head: () => pageHead('Matières', 'Tous vos cours, chacun à sa place.'), component: SubjectsPage, pendingComponent: PageSkeleton });
+export const Route = createFileRoute('/_authenticated/matieres')({ head: () => pageHead(tr('Matières'), tr('Tous vos cours, chacun à sa place.')), component: SubjectsPage, pendingComponent: PageSkeleton });
 
 function SubjectsPage() {
   const { user } = Route.useRouteContext();
@@ -36,14 +37,14 @@ function SubjectsPage() {
   async function save(e: FormEvent) {
     e.preventDefault();
     const value = name.trim();
-    if (!value) { toast.error('Donne un nom à ta matière.'); return; }
+    if (!value) { toast.error(tr('Donne un nom à ta matière.')); return; }
     setBusy(true);
     const { error } = editing
       ? await supabase.from('subjects').update({ name: value }).eq('id', editing.id)
       : await supabase.from('subjects').insert({ user_id: user.id, name: value });
     setBusy(false);
-    if (error) { toast.error('Impossible d’enregistrer la matière. Réessaie.'); return; }
-    toast.success(editing ? 'Matière renommée.' : 'Matière ajoutée.');
+    if (error) { toast.error(tr('Impossible d’enregistrer la matière. Réessaie.')); return; }
+    toast.success(editing ? tr('Matière renommée.') : tr('Matière ajoutée.'));
     setDialogOpen(false);
     refresh();
   }
@@ -53,8 +54,8 @@ function SubjectsPage() {
     setBusy(true);
     const { error } = await supabase.from('subjects').delete().eq('id', deleting.id);
     setBusy(false);
-    if (error) { toast.error('Impossible de supprimer la matière. Réessaie.'); return; }
-    toast.success('Matière supprimée.');
+    if (error) { toast.error(tr('Impossible de supprimer la matière. Réessaie.')); return; }
+    toast.success(tr('Matière supprimée.'));
     setDeleting(null);
     refresh();
   }
@@ -62,22 +63,22 @@ function SubjectsPage() {
   return (
     <div className="page">
       <div className="page-intro">
-        <div><div className="eyebrow">MON ESPACE MAELIO</div><h1>Matières</h1><p className="intro-sub">Tous vos cours, chacun à sa place.</p></div>
-        <Button onClick={openCreate}><FolderPlus/>Ajouter une matière</Button>
+        <div><div className="eyebrow">{tr('MON ESPACE MAELIO')}</div><h1>{tr('Matières')}</h1><p className="intro-sub">{tr('Tous vos cours, chacun à sa place.')}</p></div>
+        <Button onClick={openCreate}><FolderPlus/>{tr('Ajouter une matière')}</Button>
       </div>
 
       {subjects.length === 0 ? (
-        <div className="empty-subjects"><div><FolderArt/><h2 className="empty-title">Aucune matière pour l’instant</h2><p className="empty-copy">Votre prochain chapitre commence ici.</p><Button onClick={openCreate}><FolderPlus/>Ajouter une matière</Button></div></div>
+        <div className="empty-subjects"><div><FolderArt/><h2 className="empty-title">{tr('Aucune matière pour l’instant')}</h2><p className="empty-copy">{tr('Votre prochain chapitre commence ici.')}</p><Button onClick={openCreate}><FolderPlus/>{tr('Ajouter une matière')}</Button></div></div>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="Mes matières">
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label={tr('Mes matières')}>
           {subjects.map(s => (
             <li key={s.id} className="flex items-center gap-3 rounded-lg border bg-card p-4">
-              <Link to="/matieres/$subjectId" params={{ subjectId: s.id }} className="flex min-w-0 flex-1 items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring" aria-label={`Ouvrir ${s.name}`}>
+              <Link to="/matieres/$subjectId" params={{ subjectId: s.id }} className="flex min-w-0 flex-1 items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring" aria-label={tr('Ouvrir {0}', s.name)}>
                 <FolderArt small/>
                 <span className="truncate font-medium">{s.name}</span>
               </Link>
-              <Button variant="ghost" size="icon" onClick={() => openEdit(s)} aria-label={`Renommer ${s.name}`} title="Renommer"><Pencil size={16}/></Button>
-              <Button variant="ghost" size="icon" onClick={() => setDeleting(s)} aria-label={`Supprimer ${s.name}`} title="Supprimer"><Trash2 size={16}/></Button>
+              <Button variant="ghost" size="icon" onClick={() => openEdit(s)} aria-label={tr('Renommer {0}', s.name)} title={tr('Renommer')}><Pencil size={16}/></Button>
+              <Button variant="ghost" size="icon" onClick={() => setDeleting(s)} aria-label={tr('Supprimer {0}', s.name)} title={tr('Supprimer')}><Trash2 size={16}/></Button>
             </li>
           ))}
         </ul>
@@ -85,22 +86,22 @@ function SubjectsPage() {
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>
-          <DialogTitle>{editing ? 'Renommer la matière' : 'Nouvelle matière'}</DialogTitle>
-          <DialogDescription>{editing ? 'Modifie le nom de ta matière.' : 'Par exemple : Mathématiques, Histoire, Anglais…'}</DialogDescription>
+          <DialogTitle>{editing ? tr('Renommer la matière') : tr('Nouvelle matière')}</DialogTitle>
+          <DialogDescription>{editing ? tr('Modifie le nom de ta matière.') : tr('Par exemple : Mathématiques, Histoire, Anglais…')}</DialogDescription>
           <form onSubmit={save} className="space-y-3">
-            <div className="space-y-1.5"><Label htmlFor="subject-name">Nom de la matière</Label><Input id="subject-name" value={name} onChange={e => setName(e.target.value)} maxLength={80} autoFocus/></div>
-            <Button type="submit" disabled={busy} className="w-full">{editing ? 'Enregistrer' : 'Ajouter'}</Button>
+            <div className="space-y-1.5"><Label htmlFor="subject-name">{tr('Nom de la matière')}</Label><Input id="subject-name" value={name} onChange={e => setName(e.target.value)} maxLength={80} autoFocus/></div>
+            <Button type="submit" disabled={busy} className="w-full">{editing ? tr('Enregistrer') : tr('Ajouter')}</Button>
           </form>
         </DialogContent>
       </Dialog>
 
       <AlertDialog open={Boolean(deleting)} onOpenChange={o => { if (!o) setDeleting(null); }}>
         <AlertDialogContent>
-          <AlertDialogTitle>Supprimer « {deleting?.name} » ?</AlertDialogTitle>
-          <AlertDialogDescription>La matière sera supprimée. Tes notes associées seront conservées.</AlertDialogDescription>
+          <AlertDialogTitle>{tr('Supprimer « ')}{deleting?.name}{tr(' » ?')}</AlertDialogTitle>
+          <AlertDialogDescription>{tr('La matière sera supprimée. Tes notes associées seront conservées.')}</AlertDialogDescription>
           <AlertDialogFooter>
-            <AlertDialogCancel>Annuler</AlertDialogCancel>
-            <AlertDialogAction disabled={busy} onClick={e => { e.preventDefault(); remove(); }} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Supprimer</AlertDialogAction>
+            <AlertDialogCancel>{tr('Annuler')}</AlertDialogCancel>
+            <AlertDialogAction disabled={busy} onClick={e => { e.preventDefault(); remove(); }} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">{tr('Supprimer')}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

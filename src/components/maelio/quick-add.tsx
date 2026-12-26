@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -37,8 +38,8 @@ export function QuickAdd({ kind, userId, subjectId }: { kind: QuickKind; userId:
   async function submit(e: FormEvent) {
     e.preventDefault();
     const value = title.trim();
-    if (!value) { toast.error('Donne un titre.'); return; }
-    if (kind === 'homework' && !/^\d{4}-\d{2}-\d{2}$/.test(due)) { toast.error('Choisis une date.'); return; }
+    if (!value) { toast.error(tr('Donne un titre.')); return; }
+    if (kind === 'homework' && !/^\d{4}-\d{2}-\d{2}$/.test(due)) { toast.error(tr('Choisis une date.')); return; }
     setBusy(true);
     const base = { user_id: userId, subject_id: subjectId, title: value.slice(0, 200) };
     const { error } = kind === 'note'
@@ -47,31 +48,31 @@ export function QuickAdd({ kind, userId, subjectId }: { kind: QuickKind; userId:
         ? await supabase.from('memos').insert(base)
         : await supabase.from('homework').insert({ ...base, due_date: due });
     setBusy(false);
-    if (error) { toast.error('Impossible de créer l’élément. Réessaie.'); return; }
-    toast.success(text.done);
+    if (error) { toast.error(tr('Impossible de créer l’élément. Réessaie.')); return; }
+    toast.success(tr(text.done));
     setOpen(false);
     queryClient.invalidateQueries({ queryKey: [text.key, userId] });
   }
 
   return (
     <>
-      <Button type="button" size="sm" onClick={show}><Plus/>{text.button}</Button>
+      <Button type="button" size="sm" onClick={show}><Plus/>{tr(text.button)}</Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
-          <DialogTitle>{text.title}</DialogTitle>
-          <DialogDescription>{text.hint}</DialogDescription>
+          <DialogTitle>{tr(text.title)}</DialogTitle>
+          <DialogDescription>{tr(text.hint)}</DialogDescription>
           <form onSubmit={submit} className="space-y-3">
             <div className="space-y-1.5">
-              <Label htmlFor={`quick-${kind}-title`}>{text.label}</Label>
+              <Label htmlFor={`quick-${kind}-title`}>{tr(text.label)}</Label>
               <Input id={`quick-${kind}-title`} value={title} onChange={e => setTitle(e.target.value)} maxLength={200} autoFocus/>
             </div>
             {kind === 'homework' && (
               <div className="space-y-1.5">
-                <Label htmlFor="quick-homework-due">Pour le</Label>
+                <Label htmlFor="quick-homework-due">{tr('Pour le')}</Label>
                 <Input id="quick-homework-due" type="date" value={due} onChange={e => setDue(e.target.value)}/>
               </div>
             )}
-            <Button type="submit" disabled={busy} className="w-full">{busy ? 'Création…' : 'Créer'}</Button>
+            <Button type="submit" disabled={busy} className="w-full">{busy ? tr('Création…') : tr('Créer')}</Button>
           </form>
         </DialogContent>
       </Dialog>

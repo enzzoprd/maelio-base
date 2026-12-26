@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { useEffect, useState } from 'react';
 import { Download, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -55,17 +56,17 @@ export function PwaSetup() {
   if (!visible || (!installEvent && !iosTip)) return null;
 
   return (
-    <div role="region" aria-label="Installer Maelio" className="fixed bottom-36 left-4 right-24 z-40 flex items-start gap-3 rounded-lg border bg-card p-3 shadow-lg sm:right-auto sm:max-w-xs md:bottom-6">
+    <div role="region" aria-label={tr('Installer Maelio')} className="fixed bottom-36 left-4 right-24 z-40 flex items-start gap-3 rounded-lg border bg-card p-3 shadow-lg sm:right-auto sm:max-w-xs md:bottom-6">
       <Download size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
       <div className="min-w-0 flex-1 space-y-2 text-sm">
-        <p className="font-medium">Installe Maelio sur ton appareil</p>
+        <p className="font-medium">{tr('Installe Maelio sur ton appareil')}</p>
         {installEvent ? (
-          <Button type="button" size="sm" onClick={() => void install()}>Installer</Button>
+          <Button type="button" size="sm" onClick={() => void install()}>{tr('Installer')}</Button>
         ) : (
-          <p className="text-xs text-muted-foreground">Sur iPhone : touche le bouton Partager, puis « Sur l’écran d’accueil ».</p>
+          <p className="text-xs text-muted-foreground">{tr('Sur iPhone : touche le bouton Partager, puis « Sur l’écran d’accueil ».')}</p>
         )}
       </div>
-      <Button type="button" variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={dismiss} aria-label="Ne plus proposer l’installation" title="Fermer"><X size={16} /></Button>
+      <Button type="button" variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={dismiss} aria-label={tr('Ne plus proposer l’installation')} title={tr('Fermer')}><X size={16} /></Button>
     </div>
   );
 }

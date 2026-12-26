@@ -1,3 +1,4 @@
+import { getLang, tr } from '@/lib/i18n';
 import { createServerFn } from '@tanstack/react-start';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
@@ -68,7 +69,7 @@ export const createCheckout = createServerFn({ method: 'POST' })
         mode: 'subscription',
         customer: customerId,
         client_reference_id: userId,
-        locale: 'fr',
+        locale: getLang(),
         success_url: `${base}/parametres?abonnement=ok`,
         cancel_url: `${base}/parametres?abonnement=annule`,
         'line_items[0][quantity]': '1',
@@ -76,12 +77,12 @@ export const createCheckout = createServerFn({ method: 'POST' })
         'line_items[0][price_data][unit_amount]': String(PRICE_CENTS),
         'line_items[0][price_data][recurring][interval]': 'month',
         'line_items[0][price_data][product_data][name]': 'Maelio Premium',
-        'line_items[0][price_data][product_data][description]': '10 crédits IA par jour pour l’assistant et le scanner, 10 pour les Révisions',
+        'line_items[0][price_data][product_data][description]': tr('10 crédits IA par jour pour l’assistant et le scanner, 10 pour les Révisions'),
         'subscription_data[metadata][user_id]': userId,
         'custom_text[submit][message]':
-          'Abonnement mensuel reconductible, résiliable à tout moment depuis Paramètres. Tu demandes l’accès immédiat à Premium : si tu te rétractes dans les 14 jours, tu ne paieras que la part du service déjà utilisée.',
+          tr('Abonnement mensuel reconductible, résiliable à tout moment depuis Paramètres. Tu demandes l’accès immédiat à Premium : si tu te rétractes dans les 14 jours, tu ne paieras que la part du service déjà utilisée.'),
         // Deux clics simultanés ouvrent la même page de paiement.
-      }, `paiement-${userId}-${Math.floor(Date.now() / 60_000)}`);
+      }, `paiement-${getLang()}-${userId}-${Math.floor(Date.now() / 60_000)}`);
       if (typeof session.url !== 'string') throw new Error('pas d’adresse de paiement');
       return { url: session.url };
     } catch (error) {

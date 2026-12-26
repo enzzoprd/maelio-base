@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useRouteContext, useRouterState } from '@tanstack/react-router';
 import { Calculator, X } from 'lucide-react';
@@ -38,26 +39,26 @@ export function ToolsPanel() {
   return (
     <>
       {!open && (
-        <Button ref={triggerRef} type="button" className="fixed bottom-20 right-4 z-40 shadow-lg md:bottom-6" aria-label="Ouvrir Formules et outils" aria-expanded={false} aria-controls="tools-panel" onClick={() => setOpen(true)}>
-          <Calculator/><span className="hidden sm:inline">Formules &amp; outils</span>
+        <Button ref={triggerRef} type="button" className="fixed bottom-20 right-4 z-40 shadow-lg md:bottom-6" aria-label={tr('Ouvrir Formules et outils')} aria-expanded={false} aria-controls="tools-panel" onClick={() => setOpen(true)}>
+          <Calculator/><span className="hidden sm:inline">{tr('Formules & outils')}</span>
         </Button>
       )}
 
       <aside
         id="tools-panel"
-        aria-label="Formules et outils"
+        aria-label={tr('Formules et outils')}
         className={`fixed inset-y-0 right-0 z-[45] flex w-full flex-col border-l bg-background shadow-xl transition-[transform,visibility] duration-200 sm:w-[26rem] ${open ? 'visible translate-x-0' : 'invisible translate-x-full'}`}
         onKeyDown={e => { if (e.key === 'Escape') setOpen(false); }}
       >
         <div className="flex items-center gap-1 border-b px-4 py-3">
-          <h2 className="flex-1 text-base font-semibold">Formules &amp; outils</h2>
-          <Button asChild variant="ghost" size="sm"><Link to="/outils" onClick={() => setOpen(false)}>Page complète</Link></Button>
-          <Button ref={closeRef} type="button" variant="ghost" size="icon" aria-label="Fermer le panneau" title="Fermer" onClick={() => setOpen(false)}><X size={18}/></Button>
+          <h2 className="flex-1 text-base font-semibold">{tr('Formules & outils')}</h2>
+          <Button asChild variant="ghost" size="sm"><Link to="/outils" onClick={() => setOpen(false)}>{tr('Page complète')}</Link></Button>
+          <Button ref={closeRef} type="button" variant="ghost" size="icon" aria-label={tr('Fermer le panneau')} title={tr('Fermer')} onClick={() => setOpen(false)}><X size={18}/></Button>
         </div>
 
-        <div className="flex gap-1 border-b px-3 py-2" role="tablist" aria-label="Outils">
-          {tabButton('formules', 'Formules')}
-          {tabButton('calculatrice', 'Calculatrice')}
+        <div className="flex gap-1 border-b px-3 py-2" role="tablist" aria-label={tr('Outils')}>
+          {tabButton('formules', tr('Formules'))}
+          {tabButton('calculatrice', tr('Calculatrice'))}
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto p-3">

@@ -19,7 +19,7 @@ export type FullRow = AccessRow & { user_id: string; token_hash: string | null; 
 const hash = (token: string) => createHash('sha256').update(token).digest('hex');
 const siteUrl = () => (process.env['URL'] || 'https://maelio.netlify.app').replace(/\/$/, '');
 // Le jeton est placé après « # » : il n'est jamais envoyé dans les journaux du serveur.
-const parentLink = (token: string) => `${siteUrl()}/accord-parent#${token}`;
+const parentLink = (token: string) => ({ fr: `${siteUrl()}/accord-parent#${token}`, en: `${siteUrl()}/accord-parent?langue=en#${token}` });
 
 async function readRow(userId: string): Promise<FullRow | null> {
   const { data, error } = await db.from('account_access').select('*').eq('user_id', userId).maybeSingle();
@@ -84,7 +84,7 @@ async function askParent(userId: string, parentEmail: string): Promise<void> {
       en: { label: 'View the request', paragraphs: [
         'Hello,',
         `${englishName(name)} wants to create an account on Maelio, a website for organising lessons and revising, and gave your address as a parent’s address.`,
-        'Under 15, an account cannot be opened without a parent’s approval. The page below, in French, explains what Maelio does and which data is used. There you choose to accept or refuse.',
+        'Under 15, an account cannot be opened without a parent’s approval. The page below explains what Maelio does and which data is used. There you choose to accept or refuse.',
         `If you do not reply within ${LINK_DAYS} days, the request is deleted. If you do not know this child, you can refuse or ignore this message.`,
       ] },
     });
