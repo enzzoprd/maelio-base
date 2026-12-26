@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createFileRoute, Link, useBlocker } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ArrowLeft, Bold, CalendarCheck, Eye, FileText, Highlighter, Italic, List, ListOrdered, NotebookPen, Palette, Pencil, Plus, Table, Trash2, Upload } from 'lucide-react';
+import { ArrowLeft, Bold, CalendarCheck, ChevronDown, ChevronUp, Copy, Eye, FileText, Highlighter, Italic, List, ListOrdered, NotebookPen, Palette, Pencil, Plus, Table, Trash2, Upload } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,6 +13,7 @@ import { FileViewer } from '@/components/maelio/file-viewer';
 import { QuickAdd } from '@/components/maelio/quick-add';
 import { pageHead } from '@/lib/maelio';
 import { COLORS } from '@/lib/course-format';
+import { SUBJECT_COLORS, SUBJECT_COLOR_HEX, reorder } from '@/lib/subject-colors';
 import { COURSE_COLUMNS, MAX_CONTENT, MAX_TITLE, coursePagesQuery, type CoursePage } from '@/lib/course-pages';
 import { createCourseAutosave } from '@/lib/course-autosave';
 import type { SaveState } from '@/lib/note-autosave';
@@ -101,12 +102,47 @@ function SubjectDetailPage() {
     try { await autosave.current?.flush(); } catch { toast.error('Le chapitre en cours n’est pas enregistré. Réessaie.'); return; }
     setBusy(true);
     const { data, error } = await supabase.from('course_pages')
-      .insert({ user_id: user.id, subject_id: subjectId, title: `Chapitre ${pages.length + 1}`, content: '' })
+      .insert({ user_id: user.id, subject_id: subjectId, title: `Chapitre ${pages.length + 1}`, content: '', position: nextPosition() })
       .select(COURSE_COLUMNS).single();
     setBusy(false);
     if (error) { toast.error('Impossible de créer le chapitre. Réessaie.'); return; }
     queryClient.setQueryData<CoursePage[]>(pagesKey, old => [...(old ?? []), data]);
     await openPage(data, true);
+  }
+
+  function nextPosition() {
+    return pages.reduce((max, p) => Math.max(max, p.position), 0) + 1;
+  }
+
+  async function movePage(page: CoursePage, direction: -1 | 1) {
+    const changes = reorder(pages, page.id, direction);
+    if (changes.length === 0) return;
+    setBusy(true);
+    const results = await Promise.all(changes.map(c => supabase.from('course_pages').update({ position: c.position }).eq('id', c.id).eq('user_id', user.id)));
+    setBusy(false);
+    if (results.some(r => r.error)) { toast.error('Impossible de déplacer le chapitre. Réessaie.'); queryClient.invalidateQueries({ queryKey: pagesKey }); return; }
+    const byId = new Map(changes.map(c => [c.id, c.position]));
+    queryClient.setQueryData<CoursePage[]>(pagesKey, old => (old ?? []).map(p => (byId.has(p.id) ? { ...p, position: byId.get(p.id) as number } : p)).sort((a, b) => a.position - b.position || a.created_at.localeCompare(b.created_at)));
+  }
+
+  async function duplicatePage(page: CoursePage) {
+    try { await autosave.current?.flush(); } catch { toast.error('Le chapitre en cours n’est pas enregistré. Réessaie.'); return; }
+    const current = page.id === selectedId ? { title, content } : { title: page.title, content: page.content };
+    setBusy(true);
+    const { data, error } = await supabase.from('course_pages')
+      .insert({ user_id: user.id, subject_id: subjectId, title: `${current.title} (copie)`.slice(0, MAX_TITLE), content: current.content, position: nextPosition() })
+      .select(COURSE_COLUMNS).single();
+    setBusy(false);
+    if (error) { toast.error('Impossible de dupliquer le chapitre. Réessaie.'); return; }
+    queryClient.setQueryData<CoursePage[]>(pagesKey, old => [...(old ?? []), data]);
+    toast.success('Chapitre dupliqué.');
+    await openPage(data);
+  }
+
+  async function setColor(color: string | null) {
+    const { error } = await supabase.from('subjects').update({ color }).eq('id', subjectId).eq('user_id', user.id);
+    if (error) { toast.error('Impossible de changer la couleur. Réessaie.'); return; }
+    queryClient.invalidateQueries({ queryKey: ['subjects', user.id] });
   }
 
   async function removePage() {
@@ -196,6 +232,12 @@ function SubjectDetailPage() {
           <div className="eyebrow">MON ESPACE MAELIO</div>
           <h1>{subject?.name ?? 'Matière'}</h1>
           <p className="intro-sub">Ton cours, tes fichiers, tes notes et tes devoirs au même endroit.</p>
+          <div className="mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-label="Couleur de la matière">
+            {SUBJECT_COLORS.map(c => (
+              <button key={c} type="button" onClick={() => void setColor(subject?.color === c ? null : c)} aria-label={`Couleur ${c}`} aria-pressed={subject?.color === c} title={subject?.color === c ? 'Retirer la couleur' : `Couleur ${c}`}
+                className={`h-5 w-5 rounded-full border-2 ${subject?.color === c ? 'border-foreground' : 'border-transparent'}`} style={{ backgroundColor: SUBJECT_COLOR_HEX[c] }}/>
+            ))}
+          </div>
         </div>
         <Button variant="outline" asChild><Link to="/matieres"><ArrowLeft/>Toutes les matières</Link></Button>
       </div>
@@ -249,6 +291,9 @@ function SubjectDetailPage() {
                   <Button variant={editing ? 'default' : 'outline'} onClick={() => setEditing(e => !e)}>
                     {editing ? <><Eye/>Lire</> : <><Pencil/>Modifier</>}
                   </Button>
+                  <Button variant="ghost" size="icon" disabled={busy || pages[0]?.id === selected.id} onClick={() => void movePage(selected, -1)} aria-label="Monter le chapitre" title="Monter le chapitre"><ChevronUp size={16}/></Button>
+                  <Button variant="ghost" size="icon" disabled={busy || pages[pages.length - 1]?.id === selected.id} onClick={() => void movePage(selected, 1)} aria-label="Descendre le chapitre" title="Descendre le chapitre"><ChevronDown size={16}/></Button>
+                  <Button variant="ghost" size="icon" disabled={busy} onClick={() => void duplicatePage(selected)} aria-label="Dupliquer le chapitre" title="Dupliquer le chapitre"><Copy size={16}/></Button>
                   <Button variant="ghost" size="icon" onClick={() => setDeletingPage(selected)} aria-label="Supprimer le chapitre" title="Supprimer le chapitre"><Trash2 size={16}/></Button>
                 </div>
 
