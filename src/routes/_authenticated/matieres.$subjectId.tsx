@@ -19,6 +19,7 @@ import { createCourseAutosave } from '@/lib/course-autosave';
 import type { SaveState } from '@/lib/note-autosave';
 import { formatDate, formatFileSize, homeworkQuery, notesQuery, subjectFilesQuery, subjectsQuery, dueLabel, type SubjectFile } from '@/lib/workspace';
 import { memosQuery } from '@/lib/memos';
+import { storageFileName } from '@/lib/storage-name';
 
 export const Route = createFileRoute('/_authenticated/matieres/$subjectId')({
   head: () => pageHead('Matière', 'Ton cours, tes fichiers, tes notes et tes devoirs au même endroit.'),
@@ -199,7 +200,7 @@ function SubjectDetailPage() {
     if (!file) return;
     if (file.size > MAX_SIZE) { toast.error('Ce fichier dépasse 50 Mo. Choisis un fichier plus léger.'); return; }
     setBusy(true);
-    const path = `${user.id}/${subjectId}/${crypto.randomUUID()}-${file.name}`;
+    const path = `${user.id}/${subjectId}/${crypto.randomUUID()}-${storageFileName(file.name)}`;
     const { error: upError } = await supabase.storage.from('documents').upload(path, file);
     if (upError) { setBusy(false); toast.error('Impossible d’envoyer le fichier. Réessaie.'); return; }
     const { error } = await supabase.from('subject_files').insert({
