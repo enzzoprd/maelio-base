@@ -60,7 +60,7 @@ export function DictationButton() {
     rec.onresult = e => {
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const result = e.results[i];
-        if (result.isFinal && target.current && document.contains(target.current)) insertSpoken(target.current, result[0].transcript);
+        if (result && result.isFinal && target.current && document.contains(target.current)) insertSpoken(target.current, result[0].transcript);
       }
     };
     rec.onerror = e => {

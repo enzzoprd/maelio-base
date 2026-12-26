@@ -10,6 +10,7 @@ const TABLES = [
   'memos',
   'homework',
   'course_pages',
+  'custom_formulas',
   'subject_files',
   'ai_conversations',
   'ai_messages',
