@@ -1,9 +1,8 @@
 // Outils côté serveur uniquement (le suffixe .server.ts empêche l'envoi au navigateur).
 import { supabaseAdmin } from '@/integrations/supabase/client.server';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { runCloudflareAi, type AiRequest } from '@/lib/cloudflare-ai';
 import { DAILY_FREE_CREDITS, DAILY_PREMIUM_CREDITS, type CreditPool } from '@/lib/credits';
-
-const DEFAULT_MODEL = 'gemini-3.1-flash-lite';
 
 type RpcClient = {
   rpc(fn: string, args: Record<string, unknown>): Promise<{ data: unknown; error: { message: string } | null }>;
@@ -25,7 +24,7 @@ export async function reserveCredit(userId: string, pool: CreditPool = 'ai'): Pr
   const limit = await dailyLimit(userId);
   const { data, error } = await admin.rpc('consume_ai_credit', { p_user_id: userId, p_limit: limit, p_pool: pool });
   if (error || typeof data !== 'number') {
-    console.error('[gemini] crédits indisponibles', error?.message ?? 'réponse inattendue');
+    console.error('[ia] crédits indisponibles', error?.message ?? 'réponse inattendue');
     throw new Error('L’assistant est indisponible pour le moment. Réessaie plus tard.');
   }
   if (data === -2) throw new Error('Maelio est très sollicité aujourd’hui : la limite quotidienne de l’IA est atteinte. Ton crédit n’a pas été utilisé, réessaie demain.');
@@ -38,37 +37,13 @@ export async function reserveCredit(userId: string, pool: CreditPool = 'ai'): Pr
 
 export async function refundCredit(userId: string, pool: CreditPool = 'ai'): Promise<void> {
   const { error } = await admin.rpc('refund_ai_credit', { p_user_id: userId, p_pool: pool });
-  if (error) console.error('[gemini] remboursement du crédit impossible', error.message);
+  if (error) console.error('[ia] remboursement du crédit impossible', error.message);
 }
 
-export type GeminiPart = { text: string } | { inline_data: { mime_type: string; data: string } };
-export type GeminiContent = { role: 'user' | 'model'; parts: GeminiPart[] };
-
-export async function generateText(options: {
-  system: string;
-  contents: GeminiContent[];
-  maxOutputTokens?: number;
-  /** Si présent, Gemini répond en JSON conforme à ce schéma. */
-  responseSchema?: Record<string, unknown>;
-}): Promise<string> {
-  const apiKey = process.env['GEMINI_API_KEY'];
-  if (!apiKey) throw new Error('GEMINI_API_KEY manquante');
-  const model = process.env['GEMINI_MODEL'] || DEFAULT_MODEL;
-  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
-    body: JSON.stringify({
-      system_instruction: { parts: [{ text: options.system }] },
-      contents: options.contents,
-      generationConfig: {
-        temperature: options.responseSchema ? 0.3 : 0.4,
-        maxOutputTokens: options.maxOutputTokens ?? 1500,
-        ...(options.responseSchema ? { responseMimeType: 'application/json', responseSchema: options.responseSchema } : {}),
-      },
-    }),
-    signal: AbortSignal.timeout(25_000),
-  });
-  if (!response.ok) throw new Error(`Gemini a répondu ${response.status}`);
-  const json = (await response.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
-  return (json.candidates?.[0]?.content?.parts ?? []).map(part => part.text ?? '').join('').trim();
+/** Interroge l'IA avec la configuration du serveur (variables d'environnement Netlify). */
+export async function generateText(request: AiRequest): Promise<string> {
+  const accountId = process.env['CLOUDFLARE_ACCOUNT_ID'];
+  const token = process.env['CLOUDFLARE_AI_TOKEN'];
+  if (!accountId || !token) throw new Error('CLOUDFLARE_ACCOUNT_ID ou CLOUDFLARE_AI_TOKEN manquante');
+  return runCloudflareAi({ accountId, token, model: process.env['CLOUDFLARE_AI_MODEL'] }, request);
 }

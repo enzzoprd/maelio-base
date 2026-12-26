@@ -78,6 +78,8 @@ export default async (request: Request): Promise<Response> => {
       },
       { onConflict: 'user_id' },
     );
+    // Compte supprimé entre-temps : un abonnement terminé n'a plus rien à enregistrer (23503 = l'utilisateur n'existe plus).
+    if (error?.code === '23503' && ['canceled', 'incomplete_expired'].includes(subscription.status)) return;
     if (error) throw new Error(error.message);
   }
 

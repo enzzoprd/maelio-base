@@ -17,6 +17,7 @@ import { creditLimitQuery } from '@/lib/plan';
 import { askAssistant } from '@/lib/ia.functions';
 import { prepareAttachment, type Attachment } from '@/lib/attachment';
 import { conversationsQuery, deleteConversation, messagesQuery, type Conversation, type StoredMessage } from '@/lib/ia-history';
+import { humanError } from '@/lib/human-error';
 
 export const Route = createFileRoute('/_authenticated/ia')({
   head: () => pageHead('IA', 'Pose tes questions de cours à l’assistant de révision.'),
@@ -85,7 +86,7 @@ function IaPage() {
     setPreparing(true);
     setError(null);
     try { setAttachment(await prepareAttachment(file)); }
-    catch (e) { setAttachment(null); setError(e instanceof Error ? e.message : 'Impossible de joindre ce fichier.'); }
+    catch (e) { setAttachment(null); setError(humanError(e, 'Impossible de joindre ce fichier.')); }
     finally { setPreparing(false); }
   }
 
@@ -120,7 +121,7 @@ function IaPage() {
     } catch (e) {
       setInput(typed);
       setAttachment(sentAttachment);
-      setError(e instanceof Error && e.message ? e.message : 'L’assistant n’a pas pu répondre. Réessaie.');
+      setError(humanError(e, 'L’assistant n’a pas pu répondre. Réessaie.'));
       void queryClient.invalidateQueries({ queryKey: ['ai-credits', user.id] });
     } finally {
       setPending(null);
@@ -244,7 +245,7 @@ function IaPage() {
             <Button type="button" variant="outline" size="icon" aria-label="Joindre une image ou un PDF" title="Joindre une image ou un PDF" onClick={() => fileInput.current?.click()} disabled={busy || preparing}><Paperclip/></Button>
             <Button type="submit" disabled={busy || preparing || noCredits || (!input.trim() && !attachment)} aria-label="Envoyer (1 crédit)"><Send/>Envoyer</Button>
           </form>
-          <p className="text-xs text-muted-foreground">Chaque réponse coûte 1 crédit. Pièce jointe : une image ou un PDF de 3 Mo maximum, envoyé à Google (Gemini) puis non conservé par Maelio (seul son nom apparaît dans l’historique). L’assistant peut se tromper : vérifie avec ton cours. Tes conversations sont enregistrées dans ton compte et supprimées avec lui.</p>
+          <p className="text-xs text-muted-foreground">Chaque réponse coûte 1 crédit. Pièce jointe : une image ou un PDF de 3 Mo maximum, envoyé à Cloudflare puis non conservé par Maelio (seul son nom apparaît dans l’historique). L’assistant peut se tromper : vérifie avec ton cours. Tes conversations sont enregistrées dans ton compte et supprimées avec lui.</p>
         </div>
       </div>
 

@@ -9,11 +9,13 @@ const TABLES = [
   'notes',
   'memos',
   'homework',
+  'course_pages',
   'subject_files',
   'ai_conversations',
   'ai_messages',
   'ai_creations',
   'ai_credit_usage',
+  'subscriptions',
 ] as const;
 
 /** Droit d'accès et de portabilité : renvoie toutes les données de l'utilisateur connecté (lecture avec ses propres droits). */
@@ -30,5 +32,9 @@ export const exportMyData = createServerFn({ method: 'POST' })
       }
       data[table] = rows ?? [];
     }
+    // Âge et accord parental : seules les colonnes lisibles par l'élève.
+    const { data: access, error: accessError } = await db.from('account_access').select('birth_month, status, ai_allowed, premium_allowed, parent_email').eq('user_id', context.userId);
+    if (accessError) throw new Error('L’export a échoué. Réessaie plus tard.');
+    data['account_access'] = access ?? [];
     return { exportedAt: new Date().toISOString(), data };
   });

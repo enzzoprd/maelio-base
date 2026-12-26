@@ -1,16 +1,19 @@
 import { createServerFn } from '@tanstack/react-start';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requirePremiumAccess } from '@/lib/access.functions';
+import { hasRunningSubscription, openCheckoutUrl } from '@/lib/stripe-close';
 
 const PRICE_CENTS = 499; // 4,99 € par mois
+const ALREADY = 'Tu es déjà abonné à Premium.';
 const NOT_READY = 'Les paiements ne sont pas encore disponibles. Réessaie plus tard.';
 
 type StripeObject = Record<string, unknown> & { id?: string; url?: string; error?: { message?: string } };
 
-async function stripe(key: string, path: string, params: Record<string, string>): Promise<StripeObject> {
+async function stripe(key: string, path: string, params: Record<string, string>, idempotencyKey?: string): Promise<StripeObject> {
   const response = await fetch(`https://api.stripe.com/v1/${path}`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/x-www-form-urlencoded' },
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/x-www-form-urlencoded', ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}) },
     body: new URLSearchParams(params),
     signal: AbortSignal.timeout(20_000),
   });
@@ -34,13 +37,13 @@ async function adminAndRow(userId: string) {
 
 /** Ouvre la page de paiement sécurisée de Stripe (abonnement mensuel Premium). */
 export const createCheckout = createServerFn({ method: 'POST' })
-  .middleware([requireSupabaseAuth])
+  .middleware([requirePremiumAccess])
   .handler(async ({ context }) => {
     const key = process.env['STRIPE_SECRET_KEY'];
     if (!key) throw new Error(NOT_READY);
     const userId = context.userId;
     const { admin, row } = await adminAndRow(userId);
-    if (row && ['active', 'trialing'].includes(row.status)) throw new Error('Tu es déjà abonné à Premium.');
+    if (row && ['active', 'trialing'].includes(row.status)) throw new Error(ALREADY);
 
     try {
       let customerId = row?.stripe_customer_id ?? null;
@@ -49,10 +52,15 @@ export const createCheckout = createServerFn({ method: 'POST' })
         const customer = await stripe(key, 'customers', {
           ...(authUser.user?.email ? { email: authUser.user.email } : {}),
           'metadata[user_id]': userId,
-        });
+        }, `client-${userId}`);
         customerId = String(customer.id);
         const { error } = await admin.from('subscriptions').upsert({ user_id: userId, stripe_customer_id: customerId, status: 'incomplete', source: 'stripe' }, { onConflict: 'user_id' });
         if (error) throw new Error(error.message);
+      } else {
+        // Évite un double abonnement (deux onglets, ou confirmation de Stripe pas encore arrivée).
+        if (await hasRunningSubscription(key, customerId)) throw new Error(ALREADY);
+        const url = await openCheckoutUrl(key, customerId);
+        if (url) return { url };
       }
 
       const base = siteUrl();
@@ -72,10 +80,12 @@ export const createCheckout = createServerFn({ method: 'POST' })
         'subscription_data[metadata][user_id]': userId,
         'custom_text[submit][message]':
           'Abonnement mensuel reconductible, résiliable à tout moment depuis Paramètres. Tu demandes l’accès immédiat à Premium : si tu te rétractes dans les 14 jours, tu ne paieras que la part du service déjà utilisée.',
-      });
+        // Deux clics simultanés ouvrent la même page de paiement.
+      }, `paiement-${userId}-${Math.floor(Date.now() / 60_000)}`);
       if (typeof session.url !== 'string') throw new Error('pas d’adresse de paiement');
       return { url: session.url };
     } catch (error) {
+      if (error instanceof Error && error.message === ALREADY) throw error;
       console.error('[createCheckout] échec', error instanceof Error ? error.message : 'erreur inconnue');
       throw new Error('Impossible d’ouvrir la page de paiement pour le moment. Réessaie plus tard.');
     }

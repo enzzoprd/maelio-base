@@ -8,6 +8,7 @@ import { DAILY_FREE_CREDITS } from '@/lib/credits';
 import { creditsQuery } from '@/lib/credits-query';
 import { creditLimitQuery } from '@/lib/plan';
 import { askAssistant } from '@/lib/ia.functions';
+import { humanError } from '@/lib/human-error';
 
 type Message = { role: 'user' | 'assistant'; content: string };
 
@@ -50,7 +51,7 @@ export function MiniAssistant({ userId, prefill, compact = false }: { userId: st
     } catch (e) {
       setMessages(m => m.slice(0, -1));
       setInput(question);
-      setError(e instanceof Error && e.message ? e.message : 'L’assistant n’a pas pu répondre. Réessaie.');
+      setError(humanError(e, 'L’assistant n’a pas pu répondre. Réessaie.'));
       void queryClient.invalidateQueries({ queryKey: ['ai-credits', userId] });
     } finally {
       setBusy(false);

@@ -1,7 +1,8 @@
 import { createServerFn } from '@tanstack/react-start';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requireAiAccess } from '@/lib/access.functions';
+import { AiUserError } from '@/lib/cloudflare-ai';
 
 const attachmentSchema = z.object({
   name: z.string().trim().min(1).max(120),
@@ -37,27 +38,30 @@ const cardsOut = z.object({
   cards: z.array(z.object({ front: z.string().trim().min(1).max(300), back: z.string().trim().min(1).max(600) })).min(1).max(30),
 });
 
-const str = { type: 'STRING' };
+const str = { type: 'string' };
 const SCHEMAS = {
-  summary: { type: 'OBJECT', properties: { text: str }, required: ['text'] },
+  summary: { type: 'object', properties: { text: str }, required: ['text'], additionalProperties: false },
   quiz: {
-    type: 'OBJECT',
+    type: 'object',
     properties: {
       questions: {
-        type: 'ARRAY',
+        type: 'array',
         items: {
-          type: 'OBJECT',
-          properties: { question: str, options: { type: 'ARRAY', items: str }, answer_index: { type: 'INTEGER' }, explanation: str },
+          type: 'object',
+          properties: { question: str, options: { type: 'array', items: str, minItems: 4, maxItems: 4 }, answer_index: { type: 'integer' }, explanation: str },
           required: ['question', 'options', 'answer_index', 'explanation'],
+          additionalProperties: false,
         },
       },
     },
     required: ['questions'],
+    additionalProperties: false,
   },
   flashcards: {
-    type: 'OBJECT',
-    properties: { cards: { type: 'ARRAY', items: { type: 'OBJECT', properties: { front: str, back: str }, required: ['front', 'back'] } } },
+    type: 'object',
+    properties: { cards: { type: 'array', items: { type: 'object', properties: { front: str, back: str }, required: ['front', 'back'], additionalProperties: false } } },
     required: ['cards'],
+    additionalProperties: false,
   },
 } as const;
 
@@ -92,7 +96,7 @@ function parseJson(raw: string): unknown {
 type Part = { text: string } | { inline_data: { mime_type: string; data: string } };
 
 export const transformContent = createServerFn({ method: 'POST' })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAiAccess])
   .inputValidator((data: unknown) => inputSchema.parse(data))
   .handler(async ({ data, context }) => {
     const userId = context.userId;
@@ -145,7 +149,7 @@ export const transformContent = createServerFn({ method: 'POST' })
       parts.push({ inline_data: { mime_type: data.attachment.mimeType, data: data.attachment.data } });
     }
 
-    const { generateText, refundCredit, reserveCredit } = await import('@/lib/gemini.server');
+    const { generateText, refundCredit, reserveCredit } = await import('@/lib/ai.server');
 
     // 2. Réserver un crédit, générer, valider ; en cas d'échec, le crédit est rendu.
     const remaining = await reserveCredit(userId, 'transform');
@@ -162,6 +166,7 @@ export const transformContent = createServerFn({ method: 'POST' })
     } catch (error) {
       await refundCredit(userId, 'transform');
       console.error('[transformContent] échec', error instanceof Error ? error.message : 'erreur inconnue');
+      if (error instanceof AiUserError) throw new Error(error.message);
       throw new Error('La génération a échoué pour le moment. Ton crédit n’a pas été utilisé. Réessaie.');
     }
 

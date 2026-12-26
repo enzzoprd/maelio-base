@@ -8,6 +8,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { DAILY_FREE_CREDITS, DAILY_PREMIUM_CREDITS } from '@/lib/credits';
 import { isPremium, subscriptionQuery } from '@/lib/plan';
 import { cancelSubscription, createCheckout, resumeSubscription } from '@/lib/billing.functions';
+import { humanError } from '@/lib/human-error';
 
 const formatDay = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -34,7 +35,7 @@ export function PlanCard({ userId }: { userId: string }) {
       void queryClient.invalidateQueries({ queryKey: ['credit-limit', userId] });
       void queryClient.invalidateQueries({ queryKey: ['ai-credits', userId] });
     } catch (e) {
-      toast.error(e instanceof Error && e.message ? e.message : 'Une erreur est survenue. Réessaie.');
+      toast.error(humanError(e, 'Une erreur est survenue. Réessaie.'));
     } finally {
       setBusy(false);
     }
@@ -46,7 +47,7 @@ export function PlanCard({ userId }: { userId: string }) {
       const { url } = await createCheckout();
       window.location.assign(url);
     } catch (e) {
-      toast.error(e instanceof Error && e.message ? e.message : 'Impossible d’ouvrir la page de paiement.');
+      toast.error(humanError(e, 'Impossible d’ouvrir la page de paiement.'));
       setBusy(false);
     }
   }
