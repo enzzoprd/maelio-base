@@ -50,7 +50,7 @@ const SCHEMAS = {
           type: 'object',
           properties: { question: str, options: { type: 'array', items: str, minItems: 4, maxItems: 4 }, answer_index: { type: 'integer' }, explanation: str },
           required: ['question', 'options', 'answer_index', 'explanation'],
-    additionalProperties: false,
+          additionalProperties: false,
         },
       },
     },
