@@ -42,10 +42,12 @@ export async function assertAccess(userId: string, feature?: 'ai' | 'premium'): 
 }
 
 /** Le prénom vient de l'élève : on ne garde que des lettres, pour qu'il ne puisse pas glisser un message ou un lien dans l'e-mail. */
+const NO_NAME = 'Votre enfant';
 export function safeFirstName(value: unknown): string {
   const clean = typeof value === 'string' ? value.replace(/[^\p{L}\p{M}' -]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 30) : '';
-  return clean || 'Votre enfant';
+  return clean || NO_NAME;
 }
+const englishName = (name: string) => (name === NO_NAME ? 'Your child' : name);
 
 async function firstName(userId: string): Promise<string> {
   const { data } = await db.from('profiles').select('first_name').eq('user_id', userId).maybeSingle();
@@ -72,12 +74,20 @@ async function askParent(userId: string, parentEmail: string): Promise<void> {
   if (error || !data?.length) throw new Error('La demande n’a pas pu être envoyée. Réessaie.');
   const name = await firstName(userId);
   try {
-    await sendEmail(parentEmail, `${name} vous demande votre accord pour utiliser Maelio`, [
+    await sendEmail(parentEmail, `${name} vous demande votre accord pour utiliser Maelio / Your approval is needed`, parentLink(token), {
+      fr: { label: 'Voir la demande', paragraphs: [
       'Bonjour,',
       `${name} veut créer un compte sur Maelio, un site pour organiser ses cours et réviser, et a indiqué votre adresse comme étant celle d’un parent.`,
       'Avant 15 ans, un compte ne peut pas être ouvert sans l’accord d’un parent. La page ci-dessous explique ce que fait Maelio et quelles données sont utilisées. Vous y choisissez d’accepter ou de refuser.',
       `Sans réponse de votre part sous ${LINK_DAYS} jours, la demande est effacée. Si vous ne connaissez pas cet enfant, vous pouvez refuser ou ignorer ce message.`,
-    ], { url: parentLink(token), label: 'Voir la demande' });
+      ] },
+      en: { label: 'View the request', paragraphs: [
+        'Hello,',
+        `${englishName(name)} wants to create an account on Maelio, a website for organising lessons and revising, and gave your address as a parent’s address.`,
+        'Under 15, an account cannot be opened without a parent’s approval. The page below, in French, explains what Maelio does and which data is used. There you choose to accept or refuse.',
+        `If you do not reply within ${LINK_DAYS} days, the request is deleted. If you do not know this child, you can refuse or ignore this message.`,
+      ] },
+    });
   } catch (cause) {
     console.error('[acces] e-mail non envoyé', cause instanceof Error ? cause.message : 'erreur inconnue');
     // L'envoi raté ne compte pas : l'élève peut réessayer tout de suite.
@@ -142,12 +152,20 @@ export async function saveParentChoice(token: string, choice: { ai: boolean; pre
   if (error || !data?.length) throw new Error('Votre choix n’a pas pu être enregistré. Réessayez.');
   if (!first || !row.parent_email) return;
   const name = await firstName(row.user_id);
-  await sendEmail(row.parent_email, `Vous avez accepté le compte Maelio de ${name}`, [
+  await sendEmail(row.parent_email, `Vous avez accepté le compte Maelio de ${name} / Your approval is saved`, parentLink(token), {
+    fr: { label: 'Gérer mon accord', paragraphs: [
     'Bonjour,',
     `Votre accord est enregistré. ${name} peut maintenant utiliser Maelio.`,
     `Assistant IA : ${choice.ai ? 'autorisé' : 'non autorisé'}. Abonnement Premium payant : ${choice.premium ? 'autorisé' : 'non autorisé'}.`,
     'Gardez cet e-mail : le lien ci-dessous vous permet de changer ces choix ou de supprimer le compte. Si vous n’êtes pas à l’origine de cet accord, utilisez-le pour supprimer le compte.',
-  ], { url: parentLink(token), label: 'Gérer mon accord' }).catch(cause => console.error('[acces] confirmation non envoyée', cause instanceof Error ? cause.message : 'erreur inconnue'));
+    ] },
+    en: { label: 'Manage my approval', paragraphs: [
+      'Hello,',
+      `Your approval is saved. ${englishName(name)} can now use Maelio.`,
+      `AI assistant: ${choice.ai ? 'allowed' : 'not allowed'}. Paid Premium subscription: ${choice.premium ? 'allowed' : 'not allowed'}.`,
+      'Keep this email: the link below lets you change these choices or delete the account. If you did not give this approval, use it to delete the account.',
+    ] },
+  }).catch(cause => console.error('[acces] confirmation non envoyée', cause instanceof Error ? cause.message : 'erreur inconnue'));
 }
 
 /** Refus ou retrait de l'accord : le compte et ses données sont supprimés. */
