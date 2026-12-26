@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ListTodo, Pencil, Plus, Trash2 } from 'lucide-react';
+import { CalendarDays, List, ListTodo, Pencil, Plus, Trash2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,6 +13,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { PageSkeleton } from '@/components/maelio/visuals';
+import { HomeworkCalendar } from '@/components/maelio/homework-calendar';
 import { pageHead } from '@/lib/maelio';
 import { dueLabel, homeworkQuery, isoDay, subjectsQuery, type Homework } from '@/lib/workspace';
 
@@ -31,6 +32,7 @@ function HomeworkPage() {
   const [subjectId, setSubjectId] = useState('');
   const [deleting, setDeleting] = useState<Homework | null>(null);
   const [busy, setBusy] = useState(false);
+  const [view, setView] = useState<'list' | 'calendar'>('list');
 
   const subjectName = (id: string | null) => subjects.find(s => s.id === id)?.name ?? null;
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['homework', user.id] });
@@ -97,10 +99,18 @@ function HomeworkPage() {
         <div className="empty-subjects"><div><ListTodo className="text-muted-foreground" size={40} strokeWidth={1.5}/><h2 className="empty-title">{tr('Aucun devoir pour l’instant')}</h2><p className="empty-copy">{tr('Vos devoirs et leurs échéances apparaîtront ici.')}</p><Button onClick={openCreate}><Plus/>{tr('Nouveau devoir')}</Button></div></div>
       ) : (
         <>
-          <section><div className="section-heading"><h2>{tr('À faire')}</h2></div>
-            {todo.length === 0 ? <p className="empty-copy">{tr('Tout est fait. Bravo.')}</p> : <ul className="grid gap-3" aria-label={tr('Devoirs à faire')}>{todo.map(row)}</ul>}
-          </section>
-          {done.length > 0 && <section><div className="section-heading"><h2>{tr('Faits')}</h2></div><ul className="grid gap-3" aria-label={tr('Devoirs faits')}>{done.map(row)}</ul></section>}
+          <div className="flex gap-2" role="group" aria-label={tr('Affichage des devoirs')}>
+            <Button type="button" variant={view === 'list' ? 'default' : 'outline'} size="sm" aria-pressed={view === 'list'} onClick={() => setView('list')}><List/>{tr('Liste')}</Button>
+            <Button type="button" variant={view === 'calendar' ? 'default' : 'outline'} size="sm" aria-pressed={view === 'calendar'} onClick={() => setView('calendar')}><CalendarDays/>{tr('Calendrier')}</Button>
+          </div>
+          {view === 'calendar' ? <HomeworkCalendar items={items} renderRow={row}/> : (
+            <>
+              <section><div className="section-heading"><h2>{tr('À faire')}</h2></div>
+                {todo.length === 0 ? <p className="empty-copy">{tr('Tout est fait. Bravo.')}</p> : <ul className="grid gap-3" aria-label={tr('Devoirs à faire')}>{todo.map(row)}</ul>}
+              </section>
+              {done.length > 0 && <section><div className="section-heading"><h2>{tr('Faits')}</h2></div><ul className="grid gap-3" aria-label={tr('Devoirs faits')}>{done.map(row)}</ul></section>}
+            </>
+          )}
         </>
       )}
 
