@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 
 const EXTENSIONS = ['pdf', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'heic', 'heif', 'txt', 'md', 'csv', 'rtf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'odt', 'ods', 'odp', 'mp3', 'm4a', 'wav'];
@@ -28,10 +29,10 @@ function matchesContent(extension: string, b: Uint8Array): boolean {
 
 /** Message d'erreur en français si le fichier est refusé, sinon null. */
 export async function fileError(file: File): Promise<string | null> {
-  if (file.size === 0) return 'Ce fichier est vide.';
-  if (file.size > MAX_UPLOAD_BYTES) return 'Ce fichier dépasse 50 Mo. Choisis un fichier plus léger.';
+  if (file.size === 0) return tr('Ce fichier est vide.');
+  if (file.size > MAX_UPLOAD_BYTES) return tr('Ce fichier dépasse 50 Mo. Choisis un fichier plus léger.');
   const extension = file.name.includes('.') ? file.name.split('.').pop()!.toLowerCase() : '';
-  if (!EXTENSIONS.includes(extension)) return 'Ce type de fichier n’est pas accepté. Ajoute un PDF, une image, un document ou un fichier audio.';
+  if (!EXTENSIONS.includes(extension)) return tr('Ce type de fichier n’est pas accepté. Ajoute un PDF, une image, un document ou un fichier audio.');
   const head = new Uint8Array(await file.slice(0, 1024).arrayBuffer());
-  return matchesContent(extension, head) ? null : 'Le contenu de ce fichier ne correspond pas à son nom. Vérifie-le avant de l’ajouter.';
+  return matchesContent(extension, head) ? null : tr('Le contenu de ce fichier ne correspond pas à son nom. Vérifie-le avant de l’ajouter.');
 }

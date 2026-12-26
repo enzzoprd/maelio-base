@@ -1,3 +1,5 @@
+import { LangButton } from '@/components/maelio/lang-button';
+import { tr } from '@/lib/i18n';
 import { useEffect, useState, type FormEvent } from 'react';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { supabase } from '@/integrations/supabase/client';
@@ -9,7 +11,7 @@ import { pageHead } from '@/lib/maelio';
 import { frenchAuthError } from '@/lib/profile';
 
 export const Route = createFileRoute('/reinitialiser-mot-de-passe')({
-  head: () => pageHead('Nouveau mot de passe', 'Choisis un nouveau mot de passe pour ton compte Maelio.'),
+  head: () => pageHead(tr('Nouveau mot de passe'), tr('Choisis un nouveau mot de passe pour ton compte Maelio.')),
   component: ResetPage,
 });
 
@@ -30,7 +32,7 @@ function ResetPage() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    if (password.length < 8) { setError('Le mot de passe doit contenir au moins 8 caractères.'); return; }
+    if (password.length < 8) { setError(tr('Le mot de passe doit contenir au moins 8 caractères.')); return; }
     setBusy(true);
     const { error } = await supabase.auth.updateUser({ password });
     setBusy(false);
@@ -40,17 +42,17 @@ function ResetPage() {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-background px-4 py-10">
       <div className="w-full max-w-sm">
-        <div className="mb-8 flex justify-center"><Brand /></div>
+        <div className="mb-8 flex flex-col items-center gap-1"><Brand /><LangButton /></div>
         <div className="rounded-lg border bg-card p-6 shadow-sm">
-          <h1 className="text-xl font-semibold text-foreground">Nouveau mot de passe</h1>
+          <h1 className="text-xl font-semibold text-foreground">{tr('Nouveau mot de passe')}</h1>
           {ready ? (
             <form className="mt-5 space-y-4" onSubmit={submit}>
-              <div className="space-y-1.5"><Label htmlFor="new-password">Nouveau mot de passe</Label><Input id="new-password" type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} minLength={8} required /></div>
+              <div className="space-y-1.5"><Label htmlFor="new-password">{tr('Nouveau mot de passe')}</Label><Input id="new-password" type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} minLength={8} required /></div>
               {error && <p role="alert" className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
-              <Button type="submit" className="w-full" disabled={busy}>{busy ? 'Un instant…' : 'Enregistrer'}</Button>
+              <Button type="submit" className="w-full" disabled={busy}>{busy ? tr('Un instant…') : tr('Enregistrer')}</Button>
             </form>
           ) : (
-            <p className="mt-3 text-sm text-muted-foreground">Ce lien est invalide ou a expiré. <Link to="/connexion" search={{ mode: 'oubli' }} className="font-medium text-primary underline">Demander un nouveau lien</Link></p>
+            <p className="mt-3 text-sm text-muted-foreground">{tr('Ce lien est invalide ou a expiré. ')}<Link to="/connexion" search={{ mode: 'oubli' }} className="font-medium text-primary underline">{tr('Demander un nouveau lien')}</Link></p>
           )}
         </div>
       </div>

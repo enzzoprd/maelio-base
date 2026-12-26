@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Send } from 'lucide-react';
@@ -51,7 +52,7 @@ export function MiniAssistant({ userId, prefill, compact = false }: { userId: st
     } catch (e) {
       setMessages(m => m.slice(0, -1));
       setInput(question);
-      setError(humanError(e, 'L’assistant n’a pas pu répondre. Réessaie.'));
+      setError(humanError(e, tr('L’assistant n’a pas pu répondre. Réessaie.')));
       void queryClient.invalidateQueries({ queryKey: ['ai-credits', userId] });
     } finally {
       setBusy(false);
@@ -59,35 +60,35 @@ export function MiniAssistant({ userId, prefill, compact = false }: { userId: st
   }
 
   return (
-    <section aria-label="Assistance IA" className="space-y-2 p-3">
+    <section aria-label={tr('Assistance IA')} className="space-y-2 p-3">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold">Assistance IA</h3>
+        <h3 className="text-sm font-semibold">{tr('Assistance IA')}</h3>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-muted-foreground" role="status">{credits === undefined ? '…' : `${credits} / ${creditMax} crédits`}</span>
+          <span className="text-xs text-muted-foreground" role="status">{credits === undefined ? tr('…') : tr('{0} / {1} crédits', credits, creditMax)}</span>
           {messages.length > 0 && (
-            <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => { setMessages([]); setConversationId(null); setError(null); }}>Nouvelle</Button>
+            <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => { setMessages([]); setConversationId(null); setError(null); }}>{tr('Nouvelle')}</Button>
           )}
         </div>
       </div>
 
       {(messages.length > 0 || busy) && (
-        <div className={`${compact ? 'max-h-44' : 'max-h-80'} space-y-2 overflow-y-auto rounded-md border bg-card p-2`} role="log" aria-live="polite" aria-label="Conversation">
+        <div className={`${compact ? 'max-h-44' : 'max-h-80'} space-y-2 overflow-y-auto rounded-md border bg-card p-2`} role="log" aria-live="polite" aria-label={tr('Conversation')}>
           {messages.map((m, i) => (
             <div key={i} className={m.role === 'user' ? 'ml-auto max-w-[90%] whitespace-pre-wrap rounded-lg bg-primary px-3 py-1.5 text-sm text-primary-foreground' : 'mr-auto max-w-[90%] whitespace-pre-wrap rounded-lg border bg-background px-3 py-1.5 text-sm'}>
-              <span className="sr-only">{m.role === 'user' ? 'Toi : ' : 'Assistant : '}</span>{m.content}
+              <span className="sr-only">{m.role === 'user' ? tr('Toi : ') : tr('Assistant : ')}</span>{m.content}
             </div>
           ))}
-          {busy && <p className="text-sm text-muted-foreground" role="status">L’assistant réfléchit…</p>}
+          {busy && <p className="text-sm text-muted-foreground" role="status">{tr('L’assistant réfléchit…')}</p>}
           <div ref={bottom}/>
         </div>
       )}
 
       {error && <p role="alert" className="rounded-md bg-destructive/10 p-2 text-sm text-destructive">{error}</p>}
-      {noCredits && <p className="text-xs text-muted-foreground" role="status">Tu as utilisé tous tes crédits du jour. Ils reviennent demain.</p>}
+      {noCredits && <p className="text-xs text-muted-foreground" role="status">{tr('Tu as utilisé tous tes crédits du jour. Ils reviennent demain.')}</p>}
 
       <form className="flex items-end gap-2" onSubmit={e => { e.preventDefault(); void send(); }}>
         <div className="flex-1">
-          <Label htmlFor="mini-ia-input" className="sr-only">Ta question</Label>
+          <Label htmlFor="mini-ia-input" className="sr-only">{tr('Ta question')}</Label>
           <Textarea
             id="mini-ia-input"
             ref={field}
@@ -96,11 +97,11 @@ export function MiniAssistant({ userId, prefill, compact = false }: { userId: st
             onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }}
             rows={2}
             maxLength={4000}
-            placeholder="Une question sur une formule ou un exercice ?"
+            placeholder={tr('Une question sur une formule ou un exercice ?')}
             disabled={busy}
           />
         </div>
-        <Button type="submit" size="icon" disabled={busy || noCredits || !input.trim()} aria-label="Envoyer (1 crédit)" title="Envoyer (1 crédit)"><Send/></Button>
+        <Button type="submit" size="icon" disabled={busy || noCredits || !input.trim()} aria-label={tr('Envoyer (1 crédit)')} title={tr('Envoyer (1 crédit)')}><Send/></Button>
       </form>
     </section>
   );

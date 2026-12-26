@@ -1,3 +1,5 @@
+import { LangButton } from '@/components/maelio/lang-button';
+import { tr } from '@/lib/i18n';
 import { useEffect } from 'react';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { supabase } from '@/integrations/supabase/client';
@@ -11,7 +13,7 @@ import { CONSENT_AGE, MIN_AGE } from '@/lib/age';
 import { DAILY_FREE_CREDITS, DAILY_PREMIUM_CREDITS } from '@/lib/credits';
 
 export const Route = createFileRoute('/')({
-  head: () => ({ ...pageHead('Ton espace étudiant tout-en-un', 'Maelio réunit tes matières, notes, documents, devoirs et un assistant IA éducatif au même endroit.'), links: canonical('/') }),
+  head: () => ({ ...pageHead(tr('Ton espace étudiant tout-en-un'), tr('Maelio réunit tes matières, notes, documents, devoirs et un assistant IA éducatif au même endroit.')), links: canonical('/') }),
   component: Landing,
 });
 
@@ -38,29 +40,29 @@ function Landing() {
     <main className="mx-auto flex min-h-dvh max-w-4xl flex-col px-6 py-8">
       <header className="flex items-center justify-between gap-4">
         <Brand />
-        <Button variant="ghost" asChild><Link to="/connexion">Se connecter</Link></Button>
+        <div className="flex items-center gap-1"><LangButton /><Button variant="ghost" asChild><Link to="/connexion">{tr('Se connecter')}</Link></Button></div>
       </header>
       <section className="flex flex-1 flex-col justify-center py-16">
-        <h1 className="max-w-2xl text-4xl font-semibold leading-tight text-foreground sm:text-5xl">Ton espace étudiant, à ton rythme.</h1>
-        <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">Matières, notes, documents et devoirs réunis dans une seule application simple et confortable à lire.</p>
+        <h1 className="max-w-2xl text-4xl font-semibold leading-tight text-foreground sm:text-5xl">{tr('Ton espace étudiant, à ton rythme.')}</h1>
+        <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">{tr('Matières, notes, documents et devoirs réunis dans une seule application simple et confortable à lire.')}</p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Button size="lg" asChild><Link to="/connexion" search={{ mode: 'inscription' }}>Créer un compte</Link></Button>
-          <Button size="lg" variant="outline" asChild><Link to="/connexion">J’ai déjà un compte</Link></Button>
+          <Button size="lg" asChild><Link to="/connexion" search={{ mode: 'inscription' }}>{tr('Créer un compte')}</Link></Button>
+          <Button size="lg" variant="outline" asChild><Link to="/connexion">{tr('J’ai déjà un compte')}</Link></Button>
         </div>
         <ul className="mt-16 grid gap-4 sm:grid-cols-2">
           {features.map(({ Icon, title, text }) => (
             <li key={title} className="flex gap-3 rounded-lg border bg-card p-4">
               <Icon className="mt-0.5 shrink-0 text-primary" size={20} aria-hidden="true" />
-              <div><h2 className="font-semibold text-foreground">{title}</h2><p className="text-sm text-muted-foreground">{text}</p></div>
+              <div><h2 className="font-semibold text-foreground">{tr(title)}</h2><p className="text-sm text-muted-foreground">{tr(text)}</p></div>
             </li>
           ))}
         </ul>
       </section>
       <section className="border-t py-16" aria-labelledby="questions">
-        <h2 id="questions" className="text-2xl font-semibold text-foreground">Questions fréquentes</h2>
+        <h2 id="questions" className="text-2xl font-semibold text-foreground">{tr('Questions fréquentes')}</h2>
         <dl className="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2">
           {questions.map(({ q, a }) => (
-            <div key={q}><dt className="font-semibold text-foreground">{q}</dt><dd className="mt-1 leading-relaxed text-muted-foreground">{a}</dd></div>
+            <div key={q}><dt className="font-semibold text-foreground">{tr(q)}</dt><dd className="mt-1 leading-relaxed text-muted-foreground">{tr(a)}</dd></div>
           ))}
         </dl>
       </section>

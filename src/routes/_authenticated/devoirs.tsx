@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { useState, type FormEvent } from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -15,7 +16,7 @@ import { PageSkeleton } from '@/components/maelio/visuals';
 import { pageHead } from '@/lib/maelio';
 import { dueLabel, homeworkQuery, isoDay, subjectsQuery, type Homework } from '@/lib/workspace';
 
-export const Route = createFileRoute('/_authenticated/devoirs')({ head: () => pageHead('Mes devoirs', 'Une place pour vos prochaines échéances.'), component: HomeworkPage, pendingComponent: PageSkeleton });
+export const Route = createFileRoute('/_authenticated/devoirs')({ head: () => pageHead(tr('Mes devoirs'), tr('Une place pour vos prochaines échéances.')), component: HomeworkPage, pendingComponent: PageSkeleton });
 
 function HomeworkPage() {
   const { user } = Route.useRouteContext();
@@ -41,23 +42,23 @@ function HomeworkPage() {
 
   async function save(e: FormEvent) {
     e.preventDefault();
-    if (!title.trim()) { toast.error('Donne un titre au devoir.'); return; }
-    if (!due) { toast.error('Choisis une date.'); return; }
+    if (!title.trim()) { toast.error(tr('Donne un titre au devoir.')); return; }
+    if (!due) { toast.error(tr('Choisis une date.')); return; }
     setBusy(true);
     const payload = { title: title.trim(), details, due_date: due, subject_id: subjectId || null };
     const { error } = editing
       ? await supabase.from('homework').update(payload).eq('id', editing.id)
       : await supabase.from('homework').insert({ ...payload, user_id: user.id });
     setBusy(false);
-    if (error) { toast.error('Impossible d’enregistrer le devoir. Réessaie.'); return; }
-    toast.success(editing ? 'Devoir modifié.' : 'Devoir ajouté.');
+    if (error) { toast.error(tr('Impossible d’enregistrer le devoir. Réessaie.')); return; }
+    toast.success(editing ? tr('Devoir modifié.') : tr('Devoir ajouté.'));
     setOpen(false);
     refresh();
   }
 
   async function toggle(h: Homework) {
     const { error } = await supabase.from('homework').update({ done: !h.done }).eq('id', h.id);
-    if (error) { toast.error('Impossible de mettre à jour. Réessaie.'); return; }
+    if (error) { toast.error(tr('Impossible de mettre à jour. Réessaie.')); return; }
     refresh();
   }
 
@@ -66,72 +67,72 @@ function HomeworkPage() {
     setBusy(true);
     const { error } = await supabase.from('homework').delete().eq('id', deleting.id);
     setBusy(false);
-    if (error) { toast.error('Impossible de supprimer le devoir. Réessaie.'); return; }
-    toast.success('Devoir supprimé.');
+    if (error) { toast.error(tr('Impossible de supprimer le devoir. Réessaie.')); return; }
+    toast.success(tr('Devoir supprimé.'));
     setDeleting(null);
     refresh();
   }
 
   const row = (h: Homework) => (
     <li key={h.id} className="flex items-start gap-3 rounded-lg border bg-card p-4">
-      <Checkbox className="mt-1 h-5 w-5" checked={h.done} onCheckedChange={() => toggle(h)} aria-label={h.done ? `Marquer « ${h.title} » comme à faire` : `Marquer « ${h.title} » comme fait`}/>
+      <Checkbox className="mt-1 h-5 w-5" checked={h.done} onCheckedChange={() => toggle(h)} aria-label={h.done ? tr('Marquer « {0} » comme à faire', h.title) : tr('Marquer « {0} » comme fait', h.title)}/>
       <div className="min-w-0 flex-1">
         <h3 className={`font-medium ${h.done ? 'text-muted-foreground line-through' : ''}`}>{h.title}</h3>
         <p className="text-xs text-muted-foreground">{subjectName(h.subject_id) ? `${subjectName(h.subject_id)} · ` : ''}{dueLabel(h.due_date)}</p>
         {h.details && <p className="mt-1 line-clamp-2 whitespace-pre-wrap text-sm text-muted-foreground">{h.details}</p>}
       </div>
-      <Button variant="ghost" size="icon" onClick={() => openEdit(h)} aria-label={`Modifier ${h.title}`} title="Modifier"><Pencil size={16}/></Button>
-      <Button variant="ghost" size="icon" onClick={() => setDeleting(h)} aria-label={`Supprimer ${h.title}`} title="Supprimer"><Trash2 size={16}/></Button>
+      <Button variant="ghost" size="icon" onClick={() => openEdit(h)} aria-label={tr('Modifier {0}', h.title)} title={tr('Modifier')}><Pencil size={16}/></Button>
+      <Button variant="ghost" size="icon" onClick={() => setDeleting(h)} aria-label={tr('Supprimer {0}', h.title)} title={tr('Supprimer')}><Trash2 size={16}/></Button>
     </li>
   );
 
   return (
     <div className="page">
       <div className="page-intro">
-        <div><div className="eyebrow">MON ESPACE MAELIO</div><h1>Mes devoirs</h1><p className="intro-sub">Une place pour vos prochaines échéances.</p></div>
-        <Button onClick={openCreate}><Plus/>Nouveau devoir</Button>
+        <div><div className="eyebrow">{tr('MON ESPACE MAELIO')}</div><h1>{tr('Mes devoirs')}</h1><p className="intro-sub">{tr('Une place pour vos prochaines échéances.')}</p></div>
+        <Button onClick={openCreate}><Plus/>{tr('Nouveau devoir')}</Button>
       </div>
 
       {items.length === 0 ? (
-        <div className="empty-subjects"><div><ListTodo className="text-muted-foreground" size={40} strokeWidth={1.5}/><h2 className="empty-title">Aucun devoir pour l’instant</h2><p className="empty-copy">Vos devoirs et leurs échéances apparaîtront ici.</p><Button onClick={openCreate}><Plus/>Nouveau devoir</Button></div></div>
+        <div className="empty-subjects"><div><ListTodo className="text-muted-foreground" size={40} strokeWidth={1.5}/><h2 className="empty-title">{tr('Aucun devoir pour l’instant')}</h2><p className="empty-copy">{tr('Vos devoirs et leurs échéances apparaîtront ici.')}</p><Button onClick={openCreate}><Plus/>{tr('Nouveau devoir')}</Button></div></div>
       ) : (
         <>
-          <section><div className="section-heading"><h2>À faire</h2></div>
-            {todo.length === 0 ? <p className="empty-copy">Tout est fait. Bravo.</p> : <ul className="grid gap-3" aria-label="Devoirs à faire">{todo.map(row)}</ul>}
+          <section><div className="section-heading"><h2>{tr('À faire')}</h2></div>
+            {todo.length === 0 ? <p className="empty-copy">{tr('Tout est fait. Bravo.')}</p> : <ul className="grid gap-3" aria-label={tr('Devoirs à faire')}>{todo.map(row)}</ul>}
           </section>
-          {done.length > 0 && <section><div className="section-heading"><h2>Faits</h2></div><ul className="grid gap-3" aria-label="Devoirs faits">{done.map(row)}</ul></section>}
+          {done.length > 0 && <section><div className="section-heading"><h2>{tr('Faits')}</h2></div><ul className="grid gap-3" aria-label={tr('Devoirs faits')}>{done.map(row)}</ul></section>}
         </>
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
-          <DialogTitle>{editing ? 'Modifier le devoir' : 'Nouveau devoir'}</DialogTitle>
-          <DialogDescription>Un exercice, une révision, un exposé…</DialogDescription>
+          <DialogTitle>{editing ? tr('Modifier le devoir') : tr('Nouveau devoir')}</DialogTitle>
+          <DialogDescription>{tr('Un exercice, une révision, un exposé…')}</DialogDescription>
           <form onSubmit={save} className="space-y-3">
-            <div className="space-y-1.5"><Label htmlFor="hw-title">Titre</Label><Input id="hw-title" value={title} onChange={e => setTitle(e.target.value)} maxLength={160} required autoFocus/></div>
-            <div className="space-y-1.5"><Label htmlFor="hw-due">Pour le</Label><Input id="hw-due" type="date" value={due} onChange={e => setDue(e.target.value)} required/></div>
+            <div className="space-y-1.5"><Label htmlFor="hw-title">{tr('Titre')}</Label><Input id="hw-title" value={title} onChange={e => setTitle(e.target.value)} maxLength={160} required autoFocus/></div>
+            <div className="space-y-1.5"><Label htmlFor="hw-due">{tr('Pour le')}</Label><Input id="hw-due" type="date" value={due} onChange={e => setDue(e.target.value)} required/></div>
             {subjects.length > 0 && (
               <div className="space-y-1.5">
-                <Label htmlFor="hw-subject">Matière (facultatif)</Label>
+                <Label htmlFor="hw-subject">{tr('Matière (facultatif)')}</Label>
                 <select id="hw-subject" value={subjectId} onChange={e => setSubjectId(e.target.value)} className="h-11 w-full rounded-md border bg-background px-3 text-sm">
-                  <option value="">Aucune matière</option>
+                  <option value="">{tr('Aucune matière')}</option>
                   {subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
                 </select>
               </div>
             )}
-            <div className="space-y-1.5"><Label htmlFor="hw-details">Détails (facultatif)</Label><Textarea id="hw-details" value={details} onChange={e => setDetails(e.target.value)} rows={4}/></div>
-            <Button type="submit" disabled={busy} className="w-full">{editing ? 'Enregistrer' : 'Ajouter'}</Button>
+            <div className="space-y-1.5"><Label htmlFor="hw-details">{tr('Détails (facultatif)')}</Label><Textarea id="hw-details" value={details} onChange={e => setDetails(e.target.value)} rows={4}/></div>
+            <Button type="submit" disabled={busy} className="w-full">{editing ? tr('Enregistrer') : tr('Ajouter')}</Button>
           </form>
         </DialogContent>
       </Dialog>
 
       <AlertDialog open={Boolean(deleting)} onOpenChange={o => { if (!o) setDeleting(null); }}>
         <AlertDialogContent>
-          <AlertDialogTitle>Supprimer ce devoir ?</AlertDialogTitle>
-          <AlertDialogDescription>« {deleting?.title} » sera supprimé définitivement.</AlertDialogDescription>
+          <AlertDialogTitle>{tr('Supprimer ce devoir ?')}</AlertDialogTitle>
+          <AlertDialogDescription>{tr('« ')}{deleting?.title}{tr(' » sera supprimé définitivement.')}</AlertDialogDescription>
           <AlertDialogFooter>
-            <AlertDialogCancel>Annuler</AlertDialogCancel>
-            <AlertDialogAction disabled={busy} onClick={e => { e.preventDefault(); remove(); }} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Supprimer</AlertDialogAction>
+            <AlertDialogCancel>{tr('Annuler')}</AlertDialogCancel>
+            <AlertDialogAction disabled={busy} onClick={e => { e.preventDefault(); remove(); }} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">{tr('Supprimer')}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

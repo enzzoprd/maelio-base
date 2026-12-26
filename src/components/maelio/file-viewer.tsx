@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -25,22 +26,22 @@ export function FileViewer({ file, onClose }: { file: SubjectFile | null; onClos
     <Dialog open={Boolean(file)} onOpenChange={o => { if (!o) onClose(); }}>
       <DialogContent className="flex h-[90vh] max-w-5xl flex-col gap-3">
         <DialogTitle className="truncate pr-8">{file?.file_name}</DialogTitle>
-        <DialogDescription className="sr-only">Lecteur de fichier</DialogDescription>
+        <DialogDescription className="sr-only">{tr('Lecteur de fichier')}</DialogDescription>
         <div className="min-h-0 flex-1 overflow-auto rounded-lg border bg-muted/30">
-          {isLoading && <p className="p-6 text-muted-foreground">Chargement…</p>}
-          {isError && <p className="p-6 text-destructive">Impossible d’ouvrir le fichier. Réessaie.</p>}
+          {isLoading && <p className="p-6 text-muted-foreground">{tr('Chargement…')}</p>}
+          {isError && <p className="p-6 text-destructive">{tr('Impossible d’ouvrir le fichier. Réessaie.')}</p>}
           {url && isPdf && <iframe src={url} title={file?.file_name} className="h-full w-full"/>}
           {url && isImage && <img src={url} alt={file?.file_name} className="mx-auto max-h-full max-w-full object-contain"/>}
           {url && !isPdf && !isImage && (
             <div className="p-6 text-center">
-              <p className="mb-3 text-muted-foreground">Ce type de fichier ne peut pas s’afficher ici.</p>
-              <Button asChild><a href={url} target="_blank" rel="noopener noreferrer"><Download/>Ouvrir dans un nouvel onglet</a></Button>
+              <p className="mb-3 text-muted-foreground">{tr('Ce type de fichier ne peut pas s’afficher ici.')}</p>
+              <Button asChild><a href={url} target="_blank" rel="noopener noreferrer"><Download/>{tr('Ouvrir dans un nouvel onglet')}</a></Button>
             </div>
           )}
         </div>
         {url && (isPdf || isImage) && (
           <div className="text-right">
-            <Button variant="outline" asChild><a href={url} target="_blank" rel="noopener noreferrer"><Download/>Ouvrir dans un nouvel onglet</a></Button>
+            <Button variant="outline" asChild><a href={url} target="_blank" rel="noopener noreferrer"><Download/>{tr('Ouvrir dans un nouvel onglet')}</a></Button>
           </div>
         )}
       </DialogContent>

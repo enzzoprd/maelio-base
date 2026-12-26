@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import type { SaveState } from '@/lib/note-autosave';
 
 export type CourseDraft = { title: string; content: string };
@@ -6,7 +7,7 @@ const same = (a: CourseDraft, b: CourseDraft) => a.title === b.title && a.conten
 
 /** Version envoyée à la base : titre nettoyé et limité, contenu limité. */
 export function cleanCourseDraft(d: CourseDraft, maxTitle = 200, maxContent = 200000): CourseDraft {
-  return { title: d.title.trim().slice(0, maxTitle) || 'Chapitre sans titre', content: d.content.slice(0, maxContent) };
+  return { title: d.title.trim().slice(0, maxTitle) || tr('Chapitre sans titre'), content: d.content.slice(0, maxContent) };
 }
 
 /** Une file par chapitre ouvert : les anciennes écritures se terminent avant les nouvelles. */

@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createFileRoute, Link, useBlocker } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -23,7 +24,7 @@ import { ACCEPTED_FILES, fileError } from '@/lib/upload-rules';
 import { storageFileName } from '@/lib/storage-name';
 
 export const Route = createFileRoute('/_authenticated/matieres/$subjectId')({
-  head: () => pageHead('Matière', 'Ton cours, tes fichiers, tes notes et tes devoirs au même endroit.'),
+  head: () => pageHead(tr('Matière'), tr('Ton cours, tes fichiers, tes notes et tes devoirs au même endroit.')),
   component: SubjectDetailPage,
   pendingComponent: PageSkeleton,
 });
@@ -66,7 +67,7 @@ function SubjectDetailPage() {
   useBlocker({
     shouldBlockFn: async () => {
       try { await autosave.current?.flush(); return false; }
-      catch { toast.error('Le chapitre n’est pas enregistré. Réessaie avant de quitter la page.'); return true; }
+      catch { toast.error(tr('Le chapitre n’est pas enregistré. Réessaie avant de quitter la page.')); return true; }
     },
     enableBeforeUnload: saveState !== 'saved',
   });
@@ -79,7 +80,7 @@ function SubjectDetailPage() {
   }, [pages.length]);
 
   async function openPage(page: CoursePage, edit = false) {
-    try { await autosave.current?.flush(); } catch { toast.error('Le chapitre en cours n’est pas enregistré. Réessaie.'); return; }
+    try { await autosave.current?.flush(); } catch { toast.error(tr('Le chapitre en cours n’est pas enregistré. Réessaie.')); return; }
     autosave.current?.dispose();
     setSelectedId(page.id);
     setTitle(page.title);
@@ -100,13 +101,13 @@ function SubjectDetailPage() {
   }
 
   async function addPage() {
-    try { await autosave.current?.flush(); } catch { toast.error('Le chapitre en cours n’est pas enregistré. Réessaie.'); return; }
+    try { await autosave.current?.flush(); } catch { toast.error(tr('Le chapitre en cours n’est pas enregistré. Réessaie.')); return; }
     setBusy(true);
     const { data, error } = await supabase.from('course_pages')
-      .insert({ user_id: user.id, subject_id: subjectId, title: `Chapitre ${pages.length + 1}`, content: '', position: nextPosition() })
+      .insert({ user_id: user.id, subject_id: subjectId, title: tr('Chapitre {0}', pages.length + 1), content: '', position: nextPosition() })
       .select(COURSE_COLUMNS).single();
     setBusy(false);
-    if (error) { toast.error('Impossible de créer le chapitre. Réessaie.'); return; }
+    if (error) { toast.error(tr('Impossible de créer le chapitre. Réessaie.')); return; }
     queryClient.setQueryData<CoursePage[]>(pagesKey, old => [...(old ?? []), data]);
     await openPage(data, true);
   }
@@ -121,28 +122,28 @@ function SubjectDetailPage() {
     setBusy(true);
     const results = await Promise.all(changes.map(c => supabase.from('course_pages').update({ position: c.position }).eq('id', c.id).eq('user_id', user.id)));
     setBusy(false);
-    if (results.some(r => r.error)) { toast.error('Impossible de déplacer le chapitre. Réessaie.'); queryClient.invalidateQueries({ queryKey: pagesKey }); return; }
+    if (results.some(r => r.error)) { toast.error(tr('Impossible de déplacer le chapitre. Réessaie.')); queryClient.invalidateQueries({ queryKey: pagesKey }); return; }
     const byId = new Map(changes.map(c => [c.id, c.position]));
     queryClient.setQueryData<CoursePage[]>(pagesKey, old => (old ?? []).map(p => (byId.has(p.id) ? { ...p, position: byId.get(p.id) as number } : p)).sort((a, b) => a.position - b.position || a.created_at.localeCompare(b.created_at)));
   }
 
   async function duplicatePage(page: CoursePage) {
-    try { await autosave.current?.flush(); } catch { toast.error('Le chapitre en cours n’est pas enregistré. Réessaie.'); return; }
+    try { await autosave.current?.flush(); } catch { toast.error(tr('Le chapitre en cours n’est pas enregistré. Réessaie.')); return; }
     const current = page.id === selectedId ? { title, content } : { title: page.title, content: page.content };
     setBusy(true);
     const { data, error } = await supabase.from('course_pages')
       .insert({ user_id: user.id, subject_id: subjectId, title: `${current.title} (copie)`.slice(0, MAX_TITLE), content: current.content, position: nextPosition() })
       .select(COURSE_COLUMNS).single();
     setBusy(false);
-    if (error) { toast.error('Impossible de dupliquer le chapitre. Réessaie.'); return; }
+    if (error) { toast.error(tr('Impossible de dupliquer le chapitre. Réessaie.')); return; }
     queryClient.setQueryData<CoursePage[]>(pagesKey, old => [...(old ?? []), data]);
-    toast.success('Chapitre dupliqué.');
+    toast.success(tr('Chapitre dupliqué.'));
     await openPage(data);
   }
 
   async function setColor(color: string | null) {
     const { error } = await supabase.from('subjects').update({ color }).eq('id', subjectId).eq('user_id', user.id);
-    if (error) { toast.error('Impossible de changer la couleur. Réessaie.'); return; }
+    if (error) { toast.error(tr('Impossible de changer la couleur. Réessaie.')); return; }
     queryClient.invalidateQueries({ queryKey: ['subjects', user.id] });
   }
 
@@ -151,7 +152,7 @@ function SubjectDetailPage() {
     setBusy(true);
     const { error } = await supabase.from('course_pages').delete().eq('id', deletingPage.id).eq('user_id', user.id);
     setBusy(false);
-    if (error) { toast.error('Impossible de supprimer le chapitre. Réessaie.'); return; }
+    if (error) { toast.error(tr('Impossible de supprimer le chapitre. Réessaie.')); return; }
     const removed = deletingPage;
     setDeletingPage(null);
     const rest = pages.filter(p => p.id !== removed.id);
@@ -164,7 +165,7 @@ function SubjectDetailPage() {
       setSaveState('saved');
       if (rest[0]) void openPage(rest[0]);
     }
-    toast.success('Chapitre supprimé.');
+    toast.success(tr('Chapitre supprimé.'));
   }
 
   /** Insère du texte à la position du curseur (ou entoure la sélection). */
@@ -203,15 +204,15 @@ function SubjectDetailPage() {
     setBusy(true);
     const path = `${user.id}/${subjectId}/${crypto.randomUUID()}-${storageFileName(file.name)}`;
     const { error: upError } = await supabase.storage.from('documents').upload(path, file);
-    if (upError) { setBusy(false); toast.error('Impossible d’envoyer le fichier. Réessaie.'); return; }
+    if (upError) { setBusy(false); toast.error(tr('Impossible d’envoyer le fichier. Réessaie.')); return; }
     const { error } = await supabase.from('subject_files').insert({
       user_id: user.id, subject_id: subjectId, file_name: file.name,
       storage_path: path, size_bytes: file.size, mime_type: file.type || '',
     });
     setBusy(false);
     if (inputRef.current) inputRef.current.value = '';
-    if (error) { toast.error('Le fichier est envoyé mais n’apparaît pas. Réessaie.'); return; }
-    toast.success('Fichier ajouté.');
+    if (error) { toast.error(tr('Le fichier est envoyé mais n’apparaît pas. Réessaie.')); return; }
+    toast.success(tr('Fichier ajouté.'));
     queryClient.invalidateQueries({ queryKey: ['subject-files', user.id, subjectId] });
   }
 
@@ -221,8 +222,8 @@ function SubjectDetailPage() {
     await supabase.storage.from('documents').remove([deletingFile.storage_path]);
     const { error } = await supabase.from('subject_files').delete().eq('id', deletingFile.id);
     setBusy(false);
-    if (error) { toast.error('Impossible de supprimer le fichier. Réessaie.'); return; }
-    toast.success('Fichier supprimé.');
+    if (error) { toast.error(tr('Impossible de supprimer le fichier. Réessaie.')); return; }
+    toast.success(tr('Fichier supprimé.'));
     setDeletingFile(null);
     queryClient.invalidateQueries({ queryKey: ['subject-files', user.id, subjectId] });
   }
@@ -231,37 +232,37 @@ function SubjectDetailPage() {
     <div className="page">
       <div className="page-intro">
         <div>
-          <div className="eyebrow">MON ESPACE MAELIO</div>
-          <h1>{subject?.name ?? 'Matière'}</h1>
-          <p className="intro-sub">Ton cours, tes fichiers, tes notes et tes devoirs au même endroit.</p>
-          <div className="mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-label="Couleur de la matière">
+          <div className="eyebrow">{tr('MON ESPACE MAELIO')}</div>
+          <h1>{subject?.name ?? tr('Matière')}</h1>
+          <p className="intro-sub">{tr('Ton cours, tes fichiers, tes notes et tes devoirs au même endroit.')}</p>
+          <div className="mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-label={tr('Couleur de la matière')}>
             {SUBJECT_COLORS.map(c => (
-              <button key={c} type="button" onClick={() => void setColor(subject?.color === c ? null : c)} aria-label={`Couleur ${c}`} aria-pressed={subject?.color === c} title={subject?.color === c ? 'Retirer la couleur' : `Couleur ${c}`}
+              <button key={c} type="button" onClick={() => void setColor(subject?.color === c ? null : c)} aria-label={tr('Couleur {0}', tr(c))} aria-pressed={subject?.color === c} title={subject?.color === c ? tr('Retirer la couleur') : tr('Couleur {0}', tr(c))}
                 className={`h-5 w-5 rounded-full border-2 ${subject?.color === c ? 'border-foreground' : 'border-transparent'}`} style={{ backgroundColor: SUBJECT_COLOR_HEX[c] }}/>
             ))}
           </div>
         </div>
-        <Button variant="outline" asChild><Link to="/matieres"><ArrowLeft/>Toutes les matières</Link></Button>
+        <Button variant="outline" asChild><Link to="/matieres"><ArrowLeft/>{tr('Toutes les matières')}</Link></Button>
       </div>
 
       <section aria-labelledby="cours-title" className="mb-8">
         <div className="mb-3 flex items-center justify-between gap-2">
-          <h2 id="cours-title" className="text-xl font-semibold">Mon cours</h2>
-          <Button onClick={addPage} disabled={busy}><Plus/>Nouveau chapitre</Button>
+          <h2 id="cours-title" className="text-xl font-semibold">{tr('Mon cours')}</h2>
+          <Button onClick={addPage} disabled={busy}><Plus/>{tr('Nouveau chapitre')}</Button>
         </div>
 
         {pages.length === 0 ? (
           <div className="empty-subjects">
             <div>
               <NotebookPen className="mx-auto text-muted-foreground" size={40} aria-hidden/>
-              <h3 className="empty-title">Aucun chapitre pour l’instant</h3>
-              <p className="empty-copy">Écris ton cours chapitre par chapitre : titres, listes, tableaux, texte surligné ou coloré.</p>
-              <Button onClick={addPage} disabled={busy}><Plus/>Écrire mon premier chapitre</Button>
+              <h3 className="empty-title">{tr('Aucun chapitre pour l’instant')}</h3>
+              <p className="empty-copy">{tr('Écris ton cours chapitre par chapitre : titres, listes, tableaux, texte surligné ou coloré.')}</p>
+              <Button onClick={addPage} disabled={busy}><Plus/>{tr('Écrire mon premier chapitre')}</Button>
             </div>
           </div>
         ) : (
           <div className="grid gap-4 md:grid-cols-[220px_1fr]">
-            <nav aria-label="Chapitres" className="flex gap-2 overflow-x-auto md:flex-col">
+            <nav aria-label={tr('Chapitres')} className="flex gap-2 overflow-x-auto md:flex-col">
               {pages.map(p => (
                 <button
                   key={p.id}
@@ -283,47 +284,47 @@ function SubjectDetailPage() {
                       value={title}
                       maxLength={MAX_TITLE}
                       onChange={e => change(e.target.value, content)}
-                      aria-label="Titre du chapitre"
+                      aria-label={tr('Titre du chapitre')}
                       className="min-w-0 flex-1 text-lg font-semibold"
                     />
                   ) : (
                     <h3 className="min-w-0 flex-1 truncate text-lg font-semibold">{title || selected.title}</h3>
                   )}
-                  <span className={`text-sm ${saveState === 'error' ? 'text-destructive' : 'text-muted-foreground'}`} role="status">{STATE_LABEL[saveState]}</span>
+                  <span className={`text-sm ${saveState === 'error' ? 'text-destructive' : 'text-muted-foreground'}`} role="status">{tr(STATE_LABEL[saveState])}</span>
                   <Button variant={editing ? 'default' : 'outline'} onClick={() => setEditing(e => !e)}>
-                    {editing ? <><Eye/>Lire</> : <><Pencil/>Modifier</>}
+                    {editing ? <><Eye/>{tr('Lire')}</> : <><Pencil/>{tr('Modifier')}</>}
                   </Button>
-                  <Button variant="ghost" size="icon" disabled={busy || pages[0]?.id === selected.id} onClick={() => void movePage(selected, -1)} aria-label="Monter le chapitre" title="Monter le chapitre"><ChevronUp size={16}/></Button>
-                  <Button variant="ghost" size="icon" disabled={busy || pages[pages.length - 1]?.id === selected.id} onClick={() => void movePage(selected, 1)} aria-label="Descendre le chapitre" title="Descendre le chapitre"><ChevronDown size={16}/></Button>
-                  <Button variant="ghost" size="icon" disabled={busy} onClick={() => void duplicatePage(selected)} aria-label="Dupliquer le chapitre" title="Dupliquer le chapitre"><Copy size={16}/></Button>
-                  <Button variant="ghost" size="icon" onClick={() => setDeletingPage(selected)} aria-label="Supprimer le chapitre" title="Supprimer le chapitre"><Trash2 size={16}/></Button>
+                  <Button variant="ghost" size="icon" disabled={busy || pages[0]?.id === selected.id} onClick={() => void movePage(selected, -1)} aria-label={tr('Monter le chapitre')} title={tr('Monter le chapitre')}><ChevronUp size={16}/></Button>
+                  <Button variant="ghost" size="icon" disabled={busy || pages[pages.length - 1]?.id === selected.id} onClick={() => void movePage(selected, 1)} aria-label={tr('Descendre le chapitre')} title={tr('Descendre le chapitre')}><ChevronDown size={16}/></Button>
+                  <Button variant="ghost" size="icon" disabled={busy} onClick={() => void duplicatePage(selected)} aria-label={tr('Dupliquer le chapitre')} title={tr('Dupliquer le chapitre')}><Copy size={16}/></Button>
+                  <Button variant="ghost" size="icon" onClick={() => setDeletingPage(selected)} aria-label={tr('Supprimer le chapitre')} title={tr('Supprimer le chapitre')}><Trash2 size={16}/></Button>
                 </div>
 
                 {editing ? (
                   <>
-                    <div className="mb-2 flex flex-wrap items-center gap-1" role="toolbar" aria-label="Mise en forme">
-                      <Button type="button" variant="outline" size="sm" onClick={() => insertLinePrefix('# ')} title="Titre">T1</Button>
-                      <Button type="button" variant="outline" size="sm" onClick={() => insertLinePrefix('## ')} title="Sous-titre">T2</Button>
-                      <Button type="button" variant="outline" size="icon" onClick={() => insert('**', '**', 'gras')} aria-label="Gras" title="Gras"><Bold size={16}/></Button>
-                      <Button type="button" variant="outline" size="icon" onClick={() => insert('*', '*', 'italique')} aria-label="Italique" title="Italique"><Italic size={16}/></Button>
-                      <Button type="button" variant="outline" size="icon" onClick={() => insert('==', '==', 'important')} aria-label="Surligner" title="Surligner"><Highlighter size={16}/></Button>
-                      <span className="mx-1 flex items-center gap-1" aria-label="Couleurs">
+                    <div className="mb-2 flex flex-wrap items-center gap-1" role="toolbar" aria-label={tr('Mise en forme')}>
+                      <Button type="button" variant="outline" size="sm" onClick={() => insertLinePrefix('# ')} title={tr('Titre')}>{tr('T1')}</Button>
+                      <Button type="button" variant="outline" size="sm" onClick={() => insertLinePrefix('## ')} title="Sous-titre">{tr('T2')}</Button>
+                      <Button type="button" variant="outline" size="icon" onClick={() => insert('**', '**', 'gras')} aria-label={tr('Gras')} title={tr('Gras')}><Bold size={16}/></Button>
+                      <Button type="button" variant="outline" size="icon" onClick={() => insert('*', '*', 'italique')} aria-label={tr('Italique')} title={tr('Italique')}><Italic size={16}/></Button>
+                      <Button type="button" variant="outline" size="icon" onClick={() => insert('==', '==', 'important')} aria-label={tr('Surligner')} title={tr('Surligner')}><Highlighter size={16}/></Button>
+                      <span className="mx-1 flex items-center gap-1" aria-label={tr('Couleurs')}>
                         <Palette size={16} className="text-muted-foreground" aria-hidden/>
                         {COLORS.map(c => (
-                          <button key={c} type="button" onClick={() => insert(`{${c}:`, '}', 'texte')} aria-label={`Texte ${c}`} title={`Texte ${c}`} className={`h-5 w-5 rounded-full border ${COLOR_DOT[c]}`}/>
+                          <button key={c} type="button" onClick={() => insert(`{${c}:`, '}', 'texte')} aria-label={tr('Texte {0}', tr(c))} title={tr('Texte {0}', tr(c))} className={`h-5 w-5 rounded-full border ${COLOR_DOT[c]}`}/>
                         ))}
                       </span>
-                      <Button type="button" variant="outline" size="icon" onClick={() => insertLinePrefix('- ')} aria-label="Liste à puces" title="Liste à puces"><List size={16}/></Button>
-                      <Button type="button" variant="outline" size="icon" onClick={() => insertLinePrefix('1. ')} aria-label="Liste numérotée" title="Liste numérotée"><ListOrdered size={16}/></Button>
-                      <Button type="button" variant="outline" size="icon" onClick={insertTable} aria-label="Tableau" title="Tableau"><Table size={16}/></Button>
+                      <Button type="button" variant="outline" size="icon" onClick={() => insertLinePrefix('- ')} aria-label={tr('Liste à puces')} title={tr('Liste à puces')}><List size={16}/></Button>
+                      <Button type="button" variant="outline" size="icon" onClick={() => insertLinePrefix('1. ')} aria-label={tr('Liste numérotée')} title={tr('Liste numérotée')}><ListOrdered size={16}/></Button>
+                      <Button type="button" variant="outline" size="icon" onClick={insertTable} aria-label={tr('Tableau')} title={tr('Tableau')}><Table size={16}/></Button>
                       {files.length > 0 && (
                         <select
-                          aria-label="Insérer un fichier dans le chapitre"
+                          aria-label={tr('Insérer un fichier dans le chapitre')}
                           className="h-8 rounded-md border bg-background px-2 text-sm"
                           value=""
                           onChange={e => { if (e.target.value) insert(`\n\n[[fichier:${e.target.value}]]\n\n`); }}
                         >
-                          <option value="">Insérer un fichier…</option>
+                          <option value="">{tr('Insérer un fichier…')}</option>
                           {files.map(f => <option key={f.id} value={f.id}>{f.file_name}</option>)}
                         </select>
                       )}
@@ -333,11 +334,11 @@ function SubjectDetailPage() {
                       value={content}
                       maxLength={MAX_CONTENT}
                       onChange={e => change(title, e.target.value)}
-                      aria-label="Contenu du chapitre"
-                      placeholder={'Écris ton cours ici…\n\n# Titre\n**gras**, ==surligné==, {rouge:en rouge}\n- une liste'}
+                      aria-label={tr('Contenu du chapitre')}
+                      placeholder={tr('Écris ton cours ici…\n\n# Titre\n**gras**, ==surligné==, {rouge:en rouge}\n- une liste')}
                       className="min-h-[360px] w-full resize-y rounded-lg border bg-background p-3 font-mono text-sm leading-relaxed"
                     />
-                    <p className="mt-1 text-xs text-muted-foreground">Clique sur « Lire » pour voir le résultat mis en forme. Tout est enregistré automatiquement.</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{tr('Clique sur « Lire » pour voir le résultat mis en forme. Tout est enregistré automatiquement.')}</p>
                   </>
                 ) : (
                   <CourseContent source={content} files={files} onOpenFile={setViewing}/>
@@ -350,24 +351,24 @@ function SubjectDetailPage() {
 
       <section aria-labelledby="fichiers-title" className="mb-8">
         <div className="mb-3 flex items-center justify-between gap-2">
-          <h2 id="fichiers-title" className="text-xl font-semibold">Mes fichiers</h2>
-          <Button onClick={() => inputRef.current?.click()} disabled={busy}><Upload/>{busy ? 'Envoi en cours…' : 'Ajouter un fichier'}</Button>
+          <h2 id="fichiers-title" className="text-xl font-semibold">{tr('Mes fichiers')}</h2>
+          <Button onClick={() => inputRef.current?.click()} disabled={busy}><Upload/>{busy ? tr('Envoi en cours…') : tr('Ajouter un fichier')}</Button>
         </div>
-        <input ref={inputRef} type="file" accept={ACCEPTED_FILES} className="sr-only" aria-label="Choisir un fichier à ajouter" onChange={e => upload(e.target.files)}/>
+        <input ref={inputRef} type="file" accept={ACCEPTED_FILES} className="sr-only" aria-label={tr('Choisir un fichier à ajouter')} onChange={e => upload(e.target.files)}/>
         {files.length === 0 ? (
-          <p className="rounded-lg border border-dashed p-4 text-muted-foreground">Ajoute tes PDF, tes images ou tes exercices : clique ensuite sur un fichier pour le lire ici.</p>
+          <p className="rounded-lg border border-dashed p-4 text-muted-foreground">{tr('Ajoute tes PDF, tes images ou tes exercices : clique ensuite sur un fichier pour le lire ici.')}</p>
         ) : (
-          <ul className="space-y-2" aria-label="Fichiers de la matière">
+          <ul className="space-y-2" aria-label={tr('Fichiers de la matière')}>
             {files.map(f => (
               <li key={f.id} className="flex items-center gap-3 rounded-lg border bg-card p-3">
-                <button type="button" onClick={() => setViewing(f)} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label={`Lire ${f.file_name}`}>
+                <button type="button" onClick={() => setViewing(f)} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label={tr('Lire {0}', f.file_name)}>
                   <FileText className="shrink-0 text-muted-foreground" size={20} aria-hidden/>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{f.file_name}</span>
                     <span className="block text-sm text-muted-foreground">{formatFileSize(f.size_bytes)}</span>
                   </span>
                 </button>
-                <Button variant="ghost" size="icon" onClick={() => setDeletingFile(f)} aria-label={`Supprimer ${f.file_name}`} title="Supprimer"><Trash2 size={16}/></Button>
+                <Button variant="ghost" size="icon" onClick={() => setDeletingFile(f)} aria-label={tr('Supprimer {0}', f.file_name)} title={tr('Supprimer')}><Trash2 size={16}/></Button>
               </li>
             ))}
           </ul>
@@ -375,11 +376,11 @@ function SubjectDetailPage() {
       </section>
 
       <div className="grid gap-4 md:grid-cols-3">
-        <LinkedCard add={<QuickAdd kind="note" userId={user.id} subjectId={subjectId}/>} title="Notes" to="/notes" icon={<NotebookPen size={18} aria-hidden/>} empty="Aucune note pour cette matière." cta="Voir / créer une note"
-          items={subjectNotes.map(n => ({ id: n.id, label: n.title || 'Note sans titre', hint: formatDate(n.updated_at) }))}/>
-        <LinkedCard add={<QuickAdd kind="memo" userId={user.id} subjectId={subjectId}/>} title="Mémos" to="/memos" icon={<FileText size={18} aria-hidden/>} empty="Aucun mémo pour cette matière." cta="Voir / créer un mémo"
-          items={subjectMemos.map(m => ({ id: m.id, label: m.title || 'Mémo sans titre', hint: m.chapter }))}/>
-        <LinkedCard add={<QuickAdd kind="homework" userId={user.id} subjectId={subjectId}/>} title="Devoirs à faire" to="/devoirs" icon={<CalendarCheck size={18} aria-hidden/>} empty="Aucun devoir en cours." cta="Voir / ajouter un devoir"
+        <LinkedCard add={<QuickAdd kind="note" userId={user.id} subjectId={subjectId}/>} title={tr('Notes')} to="/notes" icon={<NotebookPen size={18} aria-hidden/>} empty={tr('Aucune note pour cette matière.')} cta={tr('Voir / créer une note')}
+          items={subjectNotes.map(n => ({ id: n.id, label: n.title || tr('Note sans titre'), hint: formatDate(n.updated_at) }))}/>
+        <LinkedCard add={<QuickAdd kind="memo" userId={user.id} subjectId={subjectId}/>} title={tr('Mémos')} to="/memos" icon={<FileText size={18} aria-hidden/>} empty={tr('Aucun mémo pour cette matière.')} cta={tr('Voir / créer un mémo')}
+          items={subjectMemos.map(m => ({ id: m.id, label: m.title || tr('Mémo sans titre'), hint: m.chapter }))}/>
+        <LinkedCard add={<QuickAdd kind="homework" userId={user.id} subjectId={subjectId}/>} title={tr('Devoirs à faire')} to="/devoirs" icon={<CalendarCheck size={18} aria-hidden/>} empty={tr('Aucun devoir en cours.')} cta={tr('Voir / ajouter un devoir')}
           items={subjectHomework.map(h => ({ id: h.id, label: h.title, hint: dueLabel(h.due_date) }))}/>
       </div>
 
@@ -387,22 +388,22 @@ function SubjectDetailPage() {
 
       <AlertDialog open={Boolean(deletingPage)} onOpenChange={o => { if (!o) setDeletingPage(null); }}>
         <AlertDialogContent>
-          <AlertDialogTitle>Supprimer « {deletingPage?.title} » ?</AlertDialogTitle>
-          <AlertDialogDescription>Le chapitre sera définitivement supprimé. Tes fichiers ne sont pas touchés.</AlertDialogDescription>
+          <AlertDialogTitle>{tr('Supprimer « ')}{deletingPage?.title}{tr(' » ?')}</AlertDialogTitle>
+          <AlertDialogDescription>{tr('Le chapitre sera définitivement supprimé. Tes fichiers ne sont pas touchés.')}</AlertDialogDescription>
           <AlertDialogFooter>
-            <AlertDialogCancel>Annuler</AlertDialogCancel>
-            <AlertDialogAction disabled={busy} onClick={e => { e.preventDefault(); void removePage(); }} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Supprimer</AlertDialogAction>
+            <AlertDialogCancel>{tr('Annuler')}</AlertDialogCancel>
+            <AlertDialogAction disabled={busy} onClick={e => { e.preventDefault(); void removePage(); }} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">{tr('Supprimer')}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
       <AlertDialog open={Boolean(deletingFile)} onOpenChange={o => { if (!o) setDeletingFile(null); }}>
         <AlertDialogContent>
-          <AlertDialogTitle>Supprimer « {deletingFile?.file_name} » ?</AlertDialogTitle>
-          <AlertDialogDescription>Le fichier sera définitivement supprimé.</AlertDialogDescription>
+          <AlertDialogTitle>{tr('Supprimer « ')}{deletingFile?.file_name}{tr(' » ?')}</AlertDialogTitle>
+          <AlertDialogDescription>{tr('Le fichier sera définitivement supprimé.')}</AlertDialogDescription>
           <AlertDialogFooter>
-            <AlertDialogCancel>Annuler</AlertDialogCancel>
-            <AlertDialogAction disabled={busy} onClick={e => { e.preventDefault(); void removeFile(); }} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Supprimer</AlertDialogAction>
+            <AlertDialogCancel>{tr('Annuler')}</AlertDialogCancel>
+            <AlertDialogAction disabled={busy} onClick={e => { e.preventDefault(); void removeFile(); }} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">{tr('Supprimer')}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

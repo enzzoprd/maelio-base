@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import type { ReactNode } from 'react';
 import { FileText } from 'lucide-react';
 import { parseBlocks, type Block, type ColorName, type Inline } from '@/lib/course-format';
@@ -58,10 +59,10 @@ function renderBlock(b: Block, i: number, files: SubjectFile[], onOpenFile: (f: 
         <button key={i} type="button" onClick={() => onOpenFile(f)} className="my-2 flex w-full items-center gap-3 rounded-lg border bg-card p-3 text-left hover:bg-accent">
           <FileText className="shrink-0 text-muted-foreground" size={20} aria-hidden/>
           <span className="min-w-0 flex-1 truncate font-medium">{f.file_name}</span>
-          <span className="text-sm text-muted-foreground">Ouvrir</span>
+          <span className="text-sm text-muted-foreground">{tr('Ouvrir')}</span>
         </button>
       ) : (
-        <p key={i} className="my-2 rounded-lg border border-dashed p-3 text-sm text-muted-foreground">Fichier introuvable (il a peut-être été supprimé).</p>
+        <p key={i} className="my-2 rounded-lg border border-dashed p-3 text-sm text-muted-foreground">{tr('Fichier introuvable (il a peut-être été supprimé).')}</p>
       );
     }
   }
@@ -69,6 +70,6 @@ function renderBlock(b: Block, i: number, files: SubjectFile[], onOpenFile: (f: 
 
 export function CourseContent({ source, files, onOpenFile }: { source: string; files: SubjectFile[]; onOpenFile: (f: SubjectFile) => void }) {
   const blocks = parseBlocks(source);
-  if (blocks.length === 0) return <p className="text-muted-foreground">Ce chapitre est vide. Clique sur « Modifier » pour écrire ton cours.</p>;
+  if (blocks.length === 0) return <p className="text-muted-foreground">{tr('Ce chapitre est vide. Clique sur « Modifier » pour écrire ton cours.')}</p>;
   return <div>{blocks.map((b, i) => renderBlock(b, i, files, onOpenFile))}</div>;
 }

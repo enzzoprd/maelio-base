@@ -1,3 +1,4 @@
+import { dateLocale, getLang, tr } from '@/lib/i18n';
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -66,7 +67,7 @@ export const searchQuery = (userId: string, term: string) =>
   });
 
 export function formatDate(iso: string) {
-  return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
+  return new Intl.DateTimeFormat(dateLocale(), { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
 }
 
 export type Homework = { id: string; title: string; details: string; due_date: string; subject_id: string | null; done: boolean };
@@ -109,8 +110,8 @@ export const subjectFilesQuery = (userId: string, subjectId: string) =>
 
 export function formatFileSize(bytes: number) {
   if (bytes < 1024) return `${bytes} o`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} Ko`;
-  return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} Mo`;
+  if (bytes < 1024 * 1024) return tr('{0} Ko', Math.round(bytes / 1024));
+  return tr('{0} Mo', (bytes / (1024 * 1024)).toFixed(1).replace('.', getLang() === 'en' ? '.' : ','));
 }
 
 /** Upcoming = not done and due today or later, soonest first. */
@@ -120,8 +121,8 @@ export function upcomingHomework(items: Homework[], today = isoDay()) {
 
 export function dueLabel(due: string, today = isoDay()) {
   const days = Math.round((Date.parse(due) - Date.parse(today)) / 86400000);
-  if (days === 0) return 'Pour aujourd’hui';
-  if (days === 1) return 'Pour demain';
-  if (days < 0) return `En retard · ${new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(due))}`;
-  return `Pour le ${new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(due))}`;
+  if (days === 0) return tr('Pour aujourd’hui');
+  if (days === 1) return tr('Pour demain');
+  if (days < 0) return tr('En retard · {0}', new Intl.DateTimeFormat(dateLocale(), { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(due)));
+  return tr('Pour le {0}', new Intl.DateTimeFormat(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(due)));
 }

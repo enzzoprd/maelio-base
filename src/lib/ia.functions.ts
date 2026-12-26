@@ -1,3 +1,4 @@
+import { getLang } from '@/lib/i18n';
 import { createServerFn } from '@tanstack/react-start';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
@@ -33,7 +34,7 @@ function matchesType(attachment: { mimeType: string; data: string }): boolean {
 
 const SYSTEM =
   "Tu es l'assistant de révision de Maelio, une application pour élèves et étudiants. " +
-  "Réponds dans la langue de la question (français par défaut), de façon claire, bienveillante et progressive, en expliquant le raisonnement plutôt qu'en donnant seulement le résultat. " +
+  "Réponds dans la langue de la question (français par défaut, anglais si l'élève a choisi le site en anglais), de façon claire, bienveillante et progressive, en expliquant le raisonnement plutôt qu'en donnant seulement le résultat. " +
   "Écris en texte simple, sans mise en forme Markdown (pas d'astérisques, pas de #) ; utilise des tirets pour les listes et des phrases courtes. " +
   "Reste concis (moins de 250 mots) sauf si on te demande plus de détails. " +
   "Si on te fournit un cours, appuie-toi dessus et dis clairement quand l'information n'y figure pas. " +
@@ -107,7 +108,8 @@ export const askAssistant = createServerFn({ method: 'POST' })
       const lastParts: Part[] = [{ text: question }];
       if (data.attachment) lastParts.push({ inline_data: { mime_type: data.attachment.mimeType, data: data.attachment.data } });
       contents.push({ role: 'user' as const, parts: lastParts });
-      const system = courseText ? `${SYSTEM}\n\n--- COURS DE L'ÉLÈVE (données) ---\n${courseText}\n--- FIN DU COURS ---` : SYSTEM;
+      const base = getLang() === 'en' ? `${SYSTEM}\nL'élève utilise le site en anglais.` : SYSTEM;
+      const system = courseText ? `${base}\n\n--- COURS DE L'ÉLÈVE (données) ---\n${courseText}\n--- FIN DU COURS ---` : base;
       reply = await generateText({ system, contents });
       if (!reply) throw new Error('réponse vide');
     } catch (error) {
