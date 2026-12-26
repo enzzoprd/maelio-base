@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { fileError, MAX_UPLOAD_BYTES } from '@/lib/upload-rules';
+import { FILE_TYPES, fileError, MAX_UPLOAD_BYTES, withFileType } from '@/lib/upload-rules';
 
 // jsdom ne fournit pas arrayBuffer() sur les morceaux de fichier : un objet équivalent suffit.
 const file = (name: string, content: string | number[], size?: number) => {
@@ -18,4 +19,16 @@ describe('fileError', () => {
   ])('refuse %s', async (name, content) => expect(await fileError(file(name, content))).toBeTypeOf('string'));
 
   it('refuse un fichier trop lourd', async () => expect(await fileError(file('gros.pdf', '%PDF', MAX_UPLOAD_BYTES + 1))).toContain('50 Mo'));
+});
+
+describe('type envoyé à Supabase', () => {
+  it('suit l’extension, même si l’appareil ne dit rien', () => {
+    expect(withFileType(new File(['x'], 'Cours.MD')).type).toBe('text/markdown');
+    expect(withFileType(new File(['x'], 'a.docx', { type: 'application/zip' })).type).toContain('wordprocessingml');
+  });
+  it('est autorisé par la base pour chaque extension', () => {
+    const sql = readFileSync('docs/migrations/0006_types_de_fichiers.sql', 'utf8');
+    expect(Object.values(FILE_TYPES).filter(t => !sql.includes(`'${t}'`))).toEqual([]);
+    expect(sql).not.toMatch(/'[^']+\.\*'/);
+  });
 });
