@@ -112,8 +112,8 @@ function SettingsPage() {
       queryClient.clear();
       await supabase.auth.signOut();
       navigate({ to: '/', replace: true });
-    } catch {
-      toast.error('La suppression a échoué. Réessaie plus tard.');
+    } catch (e) {
+      toast.error(e instanceof Error && e.message ? e.message : 'La suppression a échoué. Réessaie plus tard.');
       setBusy(null);
     }
   }
@@ -165,7 +165,7 @@ function SettingsPage() {
 
         <section className="rounded-lg border border-destructive/40 bg-card p-6">
           <h2 className="text-lg font-semibold">Supprimer mon compte</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Ton compte et toutes tes données seront supprimés définitivement. Cette action est irréversible.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Ton compte et toutes tes données seront supprimés définitivement. Si tu as Premium, ton abonnement est arrêté tout de suite et n’est plus prélevé. Cette action est irréversible.</p>
           <Button variant="destructive" className="mt-4" onClick={() => { setConfirmText(''); setConfirmOpen(true); }}>Supprimer mon compte</Button>
         </section>
 
@@ -175,7 +175,7 @@ function SettingsPage() {
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>
           <AlertDialogTitle>Supprimer définitivement ton compte ?</AlertDialogTitle>
-          <AlertDialogDescription>Toutes tes données seront effacées. Écris SUPPRIMER pour confirmer.</AlertDialogDescription>
+          <AlertDialogDescription>Toutes tes données seront effacées et ton éventuel abonnement Premium s’arrêtera immédiatement. Écris SUPPRIMER pour confirmer.</AlertDialogDescription>
           <Label htmlFor="confirm-delete" className="sr-only">Confirmation</Label>
           <Input id="confirm-delete" value={confirmText} onChange={e => setConfirmText(e.target.value)} autoComplete="off" />
           <AlertDialogFooter>
