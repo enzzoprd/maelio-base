@@ -23,7 +23,7 @@ export const SECURITY_HEADERS: Record<string, string> = {
   'X-Frame-Options': 'DENY',
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
-  'Permissions-Policy': 'camera=(self), microphone=(), geolocation=(), payment=()',
+  'Permissions-Policy': 'camera=(self), microphone=(self), geolocation=(), payment=()',
 };
 
 /** Ajoute les protections du navigateur à chaque réponse du serveur. En développement, rien n'est ajouté. */
