@@ -23,8 +23,10 @@ function getRecognitionClass(): (new () => Recognition) | null {
  * Bouton micro flottant : dicte du texte dans le dernier champ où tu as cliqué (note, mémo, chapitre, devoir…).
  * Utilise la reconnaissance vocale du navigateur : rien n'est installé, rien n'est payant.
  */
-export function DictationButton() {
+export function DictationButton({ inline = false }: { inline?: boolean }) {
   const [supported, setSupported] = useState(false);
+  const [hasField, setHasField] = useState(!inline);
+  const marker = useRef<HTMLSpanElement | null>(null);
   const [listening, setListening] = useState(false);
   const [hasTarget, setHasTarget] = useState(false);
   const target = useRef<EditableTarget | null>(null);
@@ -32,6 +34,14 @@ export function DictationButton() {
   const wanted = useRef(false);
 
   useEffect(() => { setSupported(getRecognitionClass() !== null); }, []);
+
+  // Dans une fenêtre (nouvelle note, mémo…) : le bouton flottant est caché derrière la fenêtre, donc on affiche un micro dans la fenêtre elle-même,
+  // seulement s'il y a une zone de texte à remplir.
+  useEffect(() => {
+    if (!inline) return;
+    const container = marker.current?.parentElement;
+    setHasField(Boolean(container?.querySelector('textarea, input:not([type=hidden]):not([type=checkbox]):not([type=radio])')));
+  }, [inline]);
 
   // Mémorise le dernier champ de texte utilisé.
   useEffect(() => {
@@ -49,6 +59,13 @@ export function DictationButton() {
   useEffect(() => stop, [stop]);
 
   function start() {
+    if (inline && (!target.current || !document.contains(target.current))) {
+      // Fenêtre déjà ouverte avant le premier clic : on prend le champ actif, sinon la première zone de texte de la fenêtre.
+      const container = marker.current?.parentElement;
+      const first = container?.querySelector('textarea, input:not([type=hidden]):not([type=checkbox]):not([type=radio])');
+      const candidate = isEditable(document.activeElement) ? document.activeElement : first;
+      if (isEditable(candidate)) { target.current = candidate; setHasTarget(true); }
+    }
     const el = target.current;
     const Klass = getRecognitionClass();
     if (!Klass) return;
@@ -76,9 +93,12 @@ export function DictationButton() {
     try { rec.start(); setListening(true); el.focus(); } catch { stop(); }
   }
 
-  if (!supported) return null;
+  if (inline && !hasField) return <span ref={marker} hidden />;
+  if (!supported) return inline ? <span ref={marker} hidden /> : null;
 
   return (
+    <>
+    {inline && <span ref={marker} hidden />}
     <Button
       type="button"
       variant={listening ? 'default' : 'outline'}
@@ -89,9 +109,10 @@ export function DictationButton() {
       aria-pressed={listening}
       aria-label={listening ? 'Arrêter la dictée' : 'Dicter du texte'}
       title={listening ? 'Arrêter la dictée' : hasTarget ? 'Dicter du texte' : 'Dicter : clique d’abord dans une zone de texte'}
-      className="fixed bottom-20 left-14 z-40 rounded-full bg-card shadow-md md:bottom-4"
+      className={inline ? 'absolute right-[3.75rem] top-3 h-11 w-11 rounded-full bg-card shadow-sm' : 'fixed bottom-20 left-14 z-40 rounded-full bg-card shadow-md md:bottom-4'}
     >
       {listening ? <MicOff size={20}/> : <Mic size={20}/>}
     </Button>
+    </>
   );
 }
